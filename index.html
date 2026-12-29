@@ -1,0 +1,2218 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>This Way- เว็บไซต์จองทัวร์ประเทศไทย (แบบจัดทัวร์สำเร็จรูป)</title>
+    <!-- Google Fonts: Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'sans-serif']
+                    },
+                    colors: {
+                        primary: '#0F4C81',
+                        'primary-dark': '#0a365c',
+                        accent: '#F59E0B',
+                        'accent-hover': '#d97706',
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Prompt', sans-serif;
+            background-color: #F8FAFC;
+            color: #1e293b;
+        }
+        
+        .hero-bg {
+            background: linear-gradient(135deg, rgba(15, 76, 129, 0.88), rgba(10, 54, 92, 0.72)), url('https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
+        }
+        
+        .tab-active {
+            border-bottom: 3px solid #0F4C81;
+            color: #0F4C81;
+            font-weight: 600;
+        }
+        
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .modal-backdrop {
+            background-color: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(2px);
+        }
+        /* Custom scrollbar */
+        
+         ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        
+         ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        
+         ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        
+         ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex flex-col">
+
+    <!-- ==================== TOP GLOBAL NAVBAR ==================== -->
+    <header class="bg-white shadow-sm sticky top-0 z-40 no-print border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex items-center gap-3 cursor-pointer" onclick="switchMode('customer'); showCustomerView('home');">
+                    <div class="w-10 h-10 rounded-xl bg-primary text-white flex items-center justify-center shadow-sm">
+                        <i class="fa-solid fa-compass text-xl"></i>
+                    </div>
+                    <div>
+                        <div class="font-bold text-lg text-primary leading-tight">ThaiTour</div>
+                        <div class="text-[11px] text-slate-500 leading-tight">ทัวร์สำเร็จรูปทั่วไทย</div>
+                    </div>
+                </div>
+
+                <!-- Customer Nav Links -->
+                <nav id="customer-nav-links" class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
+                    <button onclick="showCustomerView('home')" class="hover:text-primary transition py-2">หน้าแรก</button>
+                    <button onclick="showCustomerView('tours')" class="hover:text-primary transition py-2">แพ็กเกจทัวร์</button>
+                    <button onclick="showCustomerView('history')" class="hover:text-primary transition py-2">ประวัติการจอง</button>
+                </nav>
+
+                <!-- Right Controls: Mode Switcher + User Menu -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <!-- Mode Switcher Button -->
+                    <div class="bg-slate-100 p-1 rounded-xl flex items-center border border-slate-200">
+                        <button id="btn-mode-customer" onclick="switchMode('customer')" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-primary text-white shadow-sm">
+              <i class="fa-solid fa-globe mr-1"></i> <span class="hidden sm:inline">หน้าลูกค้า</span>
+            </button>
+                        <button id="btn-mode-admin" onclick="switchMode('admin')" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-primary">
+              <i class="fa-solid fa-shield-halved mr-1"></i> <span class="hidden sm:inline">ผู้ดูแลระบบ</span>
+            </button>
+                    </div>
+
+                    <!-- Auth Buttons / User Profile -->
+                    <div id="auth-area" class="flex items-center gap-2"></div>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Customer Sub-nav -->
+        <div id="mobile-customer-nav" class="md:hidden flex justify-around border-t border-slate-100 bg-slate-50 py-2 text-xs font-medium text-slate-600">
+            <button onclick="showCustomerView('home')" class="flex flex-col items-center gap-0.5"><i class="fa-solid fa-house"></i> หน้าแรก</button>
+            <button onclick="showCustomerView('tours')" class="flex flex-col items-center gap-0.5"><i class="fa-solid fa-map-location-dot"></i> แพ็กเกจทัวร์</button>
+            <button onclick="showCustomerView('history')" class="flex flex-col items-center gap-0.5"><i class="fa-solid fa-clock-rotate-left"></i> ประวัติจอง</button>
+        </div>
+    </header>
+
+    <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 pointer-events-none"></div>
+
+    <!-- ==================== CUSTOMER PORTAL ==================== -->
+    <main id="customer-portal" class="flex-1 flex flex-col">
+
+        <!-- 1. HOME VIEW -->
+        <section id="view-home" class="customer-view">
+            <!-- Hero Banner -->
+            <div class="hero-bg text-white py-16 sm:py-24 px-4">
+                <div class="max-w-5xl mx-auto text-center">
+                    <span class="inline-block px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full text-xs sm:text-sm font-medium mb-4 border border-white/20">
+            <i class="fa-solid fa-star text-accent mr-1"></i> แพ็กเกจทัวร์สำเร็จรูปยอดนิยมทั่วประเทศไทย
+          </span>
+                    <h1 class="text-3xl sm:text-5xl font-bold mb-4 leading-tight">ออกเดินทางสัมผัสความสวยงาม<br class="hidden sm:block">ของเมืองไทยได้ง่ายกว่าที่เคย</h1>
+                    <p class="text-blue-100 text-sm sm:text-lg mb-8 max-w-2xl mx-auto">คัดสรรโปรแกรมทัวร์คุณภาพ ครบจบทั้งที่พัก รถรับส่ง อาหาร และไกด์มืออาชีพ จองง่าย จ่ายสะดวก ยืนยันทันใจ</p>
+
+                    <!-- Quick Search Box -->
+                    <div class="bg-white rounded-2xl p-3 sm:p-4 shadow-xl max-w-4xl mx-auto text-slate-800">
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                            <div class="sm:col-span-5 relative">
+                                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-slate-400"></i>
+                                <input id="home-search-keyword" type="text" placeholder="ค้นหาจังหวัด หรือชื่อแพ็กเกจทัวร์..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary text-sm">
+                            </div>
+                            <div class="sm:col-span-4 relative">
+                                <i class="fa-solid fa-location-dot absolute left-3.5 top-3.5 text-slate-400"></i>
+                                <select id="home-search-region" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary text-sm bg-white">
+                  <option value="">ทุกภูมิภาค</option>
+                  <option value="ภาคเหนือ">ภาคเหนือ</option>
+                  <option value="ภาคกลาง">ภาคกลาง</option>
+                  <option value="ภาคอีสาน">ภาคอีสาน</option>
+                  <option value="ภาคใต้">ภาคใต้</option>
+                </select>
+                            </div>
+                            <div class="sm:col-span-3">
+                                <button onclick="homeSearch()" class="w-full bg-accent hover:bg-accent-hover text-white font-semibold py-2.5 px-4 rounded-xl transition shadow-sm flex items-center justify-center gap-2 text-sm">
+                  <i class="fa-solid fa-search"></i> ค้นหาทัวร์
+                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Browse by Region (4 Regions) -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                <div class="flex justify-between items-end mb-6">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-primary">เลือกเที่ยวตามภูมิภาค</h2>
+                        <p class="text-sm text-slate-500">คลิกภูมิภาคที่สนใจเพื่อดูแพ็กเกจทัวร์ทั้งหมด</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div onclick="filterByRegion('ภาคเหนือ')" class="group cursor-pointer rounded-2xl overflow-hidden relative h-36 sm:h-44 shadow-sm hover:shadow-md transition">
+                        <img src="https://images.unsplash.com/photo-1598971861713-54ad16a7e72e?auto=format&fit=crop&w=600&q=80" onerror="this.src='https://placehold.co/600x400/0F4C81/FFFFFF?text=North'" class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                            alt="ภาคเหนือ">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent flex flex-col justify-end p-4 text-white">
+                            <div class="font-bold text-lg">ภาคเหนือ</div>
+                            <div class="text-xs text-slate-200"><i class="fa-solid fa-mountain mr-1"></i> ดอย ธรรมชาติ วัฒนธรรม</div>
+                        </div>
+                    </div>
+                    <div onclick="filterByRegion('ภาคกลาง')" class="group cursor-pointer rounded-2xl overflow-hidden relative h-36 sm:h-44 shadow-sm hover:shadow-md transition">
+                        <img src="https://images.unsplash.com/photo-1563492065599-3520f775eeed?auto=format&fit=crop&w=600&q=80" onerror="this.src='https://placehold.co/600x400/0F4C81/FFFFFF?text=Central'" class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                            alt="ภาคกลาง">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent flex flex-col justify-end p-4 text-white">
+                            <div class="font-bold text-lg">ภาคกลาง</div>
+                            <div class="text-xs text-slate-200"><i class="fa-solid fa-gopuram mr-1"></i> ประวัติศาสตร์ ไหว้พระ</div>
+                        </div>
+                    </div>
+                    <div onclick="filterByRegion('ภาคอีสาน')" class="group cursor-pointer rounded-2xl overflow-hidden relative h-36 sm:h-44 shadow-sm hover:shadow-md transition">
+                        <img src="https://images.unsplash.com/photo-1583417319070-4a69db38a482?auto=format&fit=crop&w=600&q=80" onerror="this.src='https://placehold.co/600x400/0F4C81/FFFFFF?text=Isan'" class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                            alt="ภาคอีสาน">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent flex flex-col justify-end p-4 text-white">
+                            <div class="font-bold text-lg">ภาคอีสาน</div>
+                            <div class="text-xs text-slate-200"><i class="fa-solid fa-water mr-1"></i> ธรรมชาติ Unseen ริมโขง</div>
+                        </div>
+                    </div>
+                    <div onclick="filterByRegion('ภาคใต้')" class="group cursor-pointer rounded-2xl overflow-hidden relative h-36 sm:h-44 shadow-sm hover:shadow-md transition">
+                        <img src="https://images.unsplash.com/photo-1537956965359-7573183d1f57?auto=format&fit=crop&w=600&q=80" onerror="this.src='https://placehold.co/600x400/0F4C81/FFFFFF?text=South'" class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                            alt="ภาคใต้">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent flex flex-col justify-end p-4 text-white">
+                            <div class="font-bold text-lg">ภาคใต้</div>
+                            <div class="text-xs text-slate-200"><i class="fa-solid fa-umbrella-beach mr-1"></i> ทะเลใส หมู่เกาะอันดามัน</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Featured Tours -->
+            <div class="bg-white py-12 border-t border-slate-100">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="flex justify-between items-end mb-6">
+                        <div>
+                            <h2 class="text-xl sm:text-2xl font-bold text-primary">แพ็กเกจทัวร์แนะนำ</h2>
+                            <p class="text-sm text-slate-500">ทัวร์สำเร็จรูปยอดนิยมที่ลูกค้าไว้วางใจ</p>
+                        </div>
+                        <button onclick="showCustomerView('tours')" class="text-sm font-semibold text-primary hover:underline flex items-center gap-1">
+              ดูทั้งหมด <i class="fa-solid fa-arrow-right"></i>
+            </button>
+                    </div>
+                    <div id="home-featured-tours" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. TOUR PACKAGES & SEARCH VIEW -->
+        <section id="view-tours" class="customer-view hidden max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="mb-6">
+                <h1 class="text-2xl font-bold text-primary">แพ็กเกจทัวร์ประเทศไทยทั้งหมด</h1>
+                <p class="text-sm text-slate-500">ค้นหาและกรองโปรแกรมทัวร์ที่ตรงกับวันว่างและงบประมาณของคุณ</p>
+            </div>
+
+            <div class="flex flex-col lg:flex-row gap-6">
+                <!-- Filter Sidebar -->
+                <aside class="lg:w-72 shrink-0">
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 sticky top-24">
+                        <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-100">
+                            <h3 class="font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-sliders text-primary"></i> ตัวกรองค้นหา</h3>
+                            <button onclick="resetFilters()" class="text-xs text-primary hover:underline font-medium">ล้างตัวกรอง</button>
+                        </div>
+
+                        <div class="space-y-5">
+                            <!-- Keyword -->
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1.5">คำค้นหา (จังหวัด / ชื่อทัวร์)</label>
+                                <input id="filter-keyword" type="text" oninput="renderToursList()" placeholder="เช่น เชียงใหม่, พีพี..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary">
+                            </div>
+
+                            <!-- Region Checkboxes -->
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-2">ภูมิภาค</label>
+                                <div class="space-y-2 text-sm text-slate-700">
+                                    <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" value="ภาคเหนือ" class="filter-region rounded text-primary focus:ring-primary" onchange="renderToursList()"> ภาคเหนือ</label>
+                                    <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" value="ภาคกลาง" class="filter-region rounded text-primary focus:ring-primary" onchange="renderToursList()"> ภาคกลาง</label>
+                                    <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" value="ภาคอีสาน" class="filter-region rounded text-primary focus:ring-primary" onchange="renderToursList()"> ภาคอีสาน</label>
+                                    <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" value="ภาคใต้" class="filter-region rounded text-primary focus:ring-primary" onchange="renderToursList()"> ภาคใต้</label>
+                                </div>
+                            </div>
+
+                            <!-- Max Price -->
+                            <div>
+                                <div class="flex justify-between items-center mb-1.5">
+                                    <label class="text-xs font-semibold text-slate-600">ราคาสูงสุด (บาท/ท่าน)</label>
+                                    <span id="filter-price-label" class="text-xs font-bold text-primary">15,000 ฿</span>
+                                </div>
+                                <input id="filter-max-price" type="range" min="1500" max="15000" step="500" value="15000" oninput="document.getElementById('filter-price-label').textContent = Number(this.value).toLocaleString() + ' ฿'; renderToursList();" class="w-full accent-primary">
+                            </div>
+
+                            <!-- Duration -->
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1.5">จำนวนวันเดินทาง</label>
+                                <select id="filter-duration" onchange="renderToursList()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary">
+                  <option value="">ทั้งหมด</option>
+                  <option value="1">1 วัน (ไปเช้า-เย็นกลับ)</option>
+                  <option value="2">2 วัน 1 คืน</option>
+                  <option value="3">3 วัน 2 คืนขึ้นไป</option>
+                </select>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- Tour Results Grid -->
+                <div class="flex-1">
+                    <div class="flex flex-wrap justify-between items-center gap-3 mb-4 bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="text-sm text-slate-600">พบ <span id="tours-count" class="font-bold text-primary">0</span> แพ็กเกจทัวร์</div>
+                        <div class="flex items-center gap-2 text-sm">
+                            <span class="text-slate-500">เรียงตาม:</span>
+                            <select id="filter-sort" onchange="renderToursList()" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-primary">
+                <option value="recommended">แนะนำ</option>
+                <option value="price-asc">ราคาต่ำ - สูง</option>
+                <option value="price-desc">ราคาสูง - ต่ำ</option>
+              </select>
+                        </div>
+                    </div>
+
+                    <div id="tours-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+                    <div id="tours-empty" class="hidden bg-white rounded-2xl p-12 text-center border border-slate-200">
+                        <i class="fa-solid fa-map-location-dot text-4xl text-slate-300 mb-3"></i>
+                        <h3 class="font-bold text-slate-700 mb-1">ไม่พบแพ็กเกจทัวร์ที่ตรงกับเงื่อนไข</h3>
+                        <p class="text-sm text-slate-500 mb-4">ลองปรับคำค้นหาหรือล้างตัวกรองเพื่อดูทัวร์ทั้งหมด</p>
+                        <button onclick="resetFilters()" class="bg-primary text-white px-5 py-2 rounded-xl text-sm font-semibold hover:bg-primary-dark transition">แสดงทัวร์ทั้งหมด</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. TOUR DETAILS VIEW -->
+        <section id="view-tour-detail" class="customer-view hidden max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <button onclick="showCustomerView('tours')" class="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-primary mb-4">
+        <i class="fa-solid fa-arrow-left"></i> กลับไปหน้ารายการแพ็กเกจทัวร์
+      </button>
+            <div id="tour-detail-content"></div>
+        </section>
+
+        <!-- 5. BOOKING SUMMARY VIEW -->
+        <section id="view-booking-summary" class="customer-view hidden max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <!-- Step Progress Bar -->
+            <div class="mb-8">
+                <div class="flex items-center justify-between max-w-2xl mx-auto">
+                    <div class="flex flex-col items-center">
+                        <div class="w-9 h-9 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold text-sm"><i class="fa-solid fa-check"></i></div>
+                        <span class="text-xs font-medium text-emerald-600 mt-1.5">1. เลือกทัวร์</span>
+                    </div>
+                    <div class="flex-1 h-1 bg-primary mx-2 rounded"></div>
+                    <div class="flex flex-col items-center">
+                        <div class="w-9 h-9 rounded-full bg-primary text-white flex items-center justify-center font-bold text-sm shadow">2</div>
+                        <span class="text-xs font-bold text-primary mt-1.5">2. ตรวจสอบข้อมูล</span>
+                    </div>
+                    <div class="flex-1 h-1 bg-slate-200 mx-2 rounded"></div>
+                    <div class="flex flex-col items-center">
+                        <div class="w-9 h-9 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center font-bold text-sm">3</div>
+                        <span class="text-xs font-medium text-slate-500 mt-1.5">3. ชำระเงิน</span>
+                    </div>
+                    <div class="flex-1 h-1 bg-slate-200 mx-2 rounded"></div>
+                    <div class="flex flex-col items-center">
+                        <div class="w-9 h-9 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center font-bold text-sm">4</div>
+                        <span class="text-xs font-medium text-slate-500 mt-1.5">4. สำเร็จ</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="booking-summary-content"></div>
+        </section>
+
+        <!-- 6. BOOKING HISTORY VIEW -->
+        <section id="view-history" class="customer-view hidden max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
+                <div>
+                    <h1 class="text-2xl font-bold text-primary">ประวัติการจองและสถานะทัวร์</h1>
+                    <p class="text-sm text-slate-500">ตรวจสอบสถานะการจอง แจ้งชำระเงิน หรือดาวน์โหลดใบยืนยันการจอง (Voucher)</p>
+                </div>
+                <button onclick="showCustomerView('tours')" class="bg-primary text-white px-4 py-2 rounded-xl text-sm font-semibold hover:bg-primary-dark transition">
+          <i class="fa-solid fa-plus mr-1"></i> จองทัวร์เพิ่ม
+        </button>
+            </div>
+            <div id="history-content"></div>
+        </section>
+
+        <!-- 7. PAYMENT UPLOAD VIEW -->
+        <section id="view-payment" class="customer-view hidden max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <button onclick="showCustomerView('history')" class="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-primary mb-4">
+        <i class="fa-solid fa-arrow-left"></i> กลับไปหน้าประวัติการจอง
+      </button>
+            <!-- Step Bar -->
+            <div class="mb-6">
+                <div class="flex items-center justify-between max-w-xl mx-auto">
+                    <div class="flex flex-col items-center">
+                        <div class="w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs"><i class="fa-solid fa-check"></i></div><span class="text-[11px] text-emerald-600 mt-1">เลือกทัวร์</span></div>
+                    <div class="flex-1 h-1 bg-emerald-500 mx-2"></div>
+                    <div class="flex flex-col items-center">
+                        <div class="w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs"><i class="fa-solid fa-check"></i></div><span class="text-[11px] text-emerald-600 mt-1">ยืนยันข้อมูล</span></div>
+                    <div class="flex-1 h-1 bg-primary mx-2"></div>
+                    <div class="flex flex-col items-center">
+                        <div class="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center text-xs font-bold">3</div><span class="text-[11px] font-bold text-primary mt-1">ชำระเงิน</span></div>
+                    <div class="flex-1 h-1 bg-slate-200 mx-2"></div>
+                    <div class="flex flex-col items-center">
+                        <div class="w-8 h-8 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center text-xs">4</div><span class="text-[11px] text-slate-500 mt-1">สำเร็จ</span></div>
+                </div>
+            </div>
+            <div id="payment-content"></div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="bg-primary-dark text-blue-100 mt-auto no-print">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid grid-cols-1 md:grid-cols-3 gap-8 text-sm">
+                <div>
+                    <div class="flex items-center gap-2 text-white font-bold text-lg mb-2"><i class="fa-solid fa-compass text-accent"></i> ThaiTour</div>
+                    <p class="text-blue-200 text-xs leading-relaxed">แพลตฟอร์มจองทัวร์ประเทศไทยแบบจัดทัวร์สำเร็จรูป มั่นใจได้ทุกการเดินทางด้วยโปรแกรมคุณภาพและการดูแลตลอดทริป</p>
+                </div>
+                <div>
+                    <div class="text-white font-semibold mb-2">เมนูลัด</div>
+                    <ul class="space-y-1.5 text-xs">
+                        <li><button onclick="showCustomerView('home')" class="hover:text-accent">หน้าแรก</button></li>
+                        <li><button onclick="showCustomerView('tours')" class="hover:text-accent">แพ็กเกจทัวร์ทั้งหมด</button></li>
+                        <li><button onclick="showCustomerView('history')" class="hover:text-accent">ประวัติการจอง</button></li>
+                    </ul>
+                </div>
+                <div>
+                    <div class="text-white font-semibold mb-2">ติดต่อเรา</div>
+                    <p class="text-xs text-blue-200 space-y-1">
+                        <span class="block"><i class="fa-solid fa-phone mr-2 text-accent"></i> 02-123-4567 (ทุกวัน 08:30 - 20:00 น.)</span>
+                        <span class="block"><i class="fa-solid fa-envelope mr-2 text-accent"></i> support@thaitour.demo</span>
+                        <span class="block"><i class="fa-solid fa-location-dot mr-2 text-accent"></i> กรุงเทพมหานคร ประเทศไทย</span>
+                    </p>
+                </div>
+            </div>
+            <div class="border-t border-white/10 py-3 text-center text-xs text-blue-300">
+                © 2026 ThaiTour - ระบบเว็บไซต์จองทัวร์ประเทศไทย (ต้นแบบเพื่อการศึกษาและโครงงาน)
+            </div>
+        </footer>
+    </main>
+
+    <!-- ==================== ADMIN DASHBOARD PORTAL ==================== -->
+    <div id="admin-portal" class="hidden flex-1 flex flex-col lg:flex-row bg-slate-100">
+        <!-- Admin Sidebar -->
+        <aside class="lg:w-64 bg-primary text-white shrink-0 no-print">
+            <div class="p-5 border-b border-white/10 flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg bg-accent text-white flex items-center justify-center font-bold"><i class="fa-solid fa-user-tie"></i></div>
+                <div>
+                    <div class="font-bold text-sm leading-tight">ระบบผู้ดูแลระบบ</div>
+                    <div class="text-[11px] text-blue-200">Admin Dashboard</div>
+                </div>
+            </div>
+            <nav class="p-3 flex lg:flex-col gap-1 overflow-x-auto text-sm">
+                <button onclick="showAdminView('reports')" data-admin-tab="reports" class="admin-nav-btn flex items-center gap-3 px-4 py-2.5 rounded-xl transition whitespace-nowrap bg-white/15 text-white font-semibold">
+          <i class="fa-solid fa-chart-line w-5 text-center"></i> รายงานและสถิติ
+        </button>
+                <button onclick="showAdminView('tours')" data-admin-tab="tours" class="admin-nav-btn flex items-center gap-3 px-4 py-2.5 rounded-xl transition whitespace-nowrap text-blue-100 hover:bg-white/10">
+          <i class="fa-solid fa-suitcase-rolling w-5 text-center"></i> จัดการแพ็กเกจทัวร์
+        </button>
+                <button onclick="showAdminView('payments')" data-admin-tab="payments" class="admin-nav-btn flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl transition whitespace-nowrap text-blue-100 hover:bg-white/10">
+          <span class="flex items-center gap-3"><i class="fa-solid fa-file-invoice-dollar w-5 text-center"></i> ตรวจสอบสลิป</span>
+          <span id="admin-pending-badge" class="bg-accent text-white text-[10px] font-bold px-2 py-0.5 rounded-full">0</span>
+        </button>
+                <button onclick="showAdminView('users')" data-admin-tab="users" class="admin-nav-btn flex items-center gap-3 px-4 py-2.5 rounded-xl transition whitespace-nowrap text-blue-100 hover:bg-white/10">
+          <i class="fa-solid fa-users-gear w-5 text-center"></i> ผู้ใช้งาน/ข้อมูลพื้นฐาน
+        </button>
+            </nav>
+        </aside>
+
+        <!-- Admin Main Content -->
+        <main class="flex-1 p-4 sm:p-6 lg:p-8 overflow-x-hidden">
+            <!-- 11. REPORTS & DASHBOARD -->
+            <section id="admin-view-reports" class="admin-view">
+                <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
+                    <div>
+                        <h1 class="text-2xl font-bold text-primary">รายงานและสถิติภาพรวม</h1>
+                        <p class="text-sm text-slate-500">สรุปยอดจอง รายได้ และแพ็กเกจทัวร์ยอดนิยมของระบบ</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 no-print">
+                        <select id="report-region-filter" onchange="renderAdminReports()" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm">
+              <option value="">ทุกภูมิภาค</option>
+              <option value="ภาคเหนือ">ภาคเหนือ</option>
+              <option value="ภาคกลาง">ภาคกลาง</option>
+              <option value="ภาคอีสาน">ภาคอีสาน</option>
+              <option value="ภาคใต้">ภาคใต้</option>
+            </select>
+                        <button onclick="window.print()" class="bg-primary text-white px-4 py-2 rounded-xl text-sm font-semibold hover:bg-primary-dark transition flex items-center gap-2">
+              <i class="fa-solid fa-print"></i> พิมพ์ / ส่งออกรายงาน
+            </button>
+                    </div>
+                </div>
+
+                <!-- KPI Cards -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="text-xs font-semibold text-slate-500">ยอดจองทั้งหมด</span>
+                            <span class="w-9 h-9 rounded-xl bg-blue-50 text-primary flex items-center justify-center"><i class="fa-solid fa-ticket"></i></span>
+                        </div>
+                        <div id="kpi-bookings" class="text-2xl font-bold text-slate-800">0</div>
+                        <div class="text-xs text-slate-400 mt-1">รายการจองในระบบ</div>
+                    </div>
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="text-xs font-semibold text-slate-500">รายได้รวมสุทธิ</span>
+                            <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-baht-sign"></i></span>
+                        </div>
+                        <div id="kpi-revenue" class="text-2xl font-bold text-emerald-600">0 ฿</div>
+                        <div class="text-xs text-slate-400 mt-1">เฉพาะรายการที่อนุมัติแล้ว</div>
+                    </div>
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="text-xs font-semibold text-slate-500">รอตรวจสอบสลิป</span>
+                            <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-clock"></i></span>
+                        </div>
+                        <div id="kpi-pending" class="text-2xl font-bold text-amber-600">0</div>
+                        <div class="text-xs text-slate-400 mt-1">รายการที่ต้องดำเนินการ</div>
+                    </div>
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="text-xs font-semibold text-slate-500">แพ็กเกจทัวร์ที่เปิดขาย</span>
+                            <span class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center"><i class="fa-solid fa-map"></i></span>
+                        </div>
+                        <div id="kpi-tours" class="text-2xl font-bold text-slate-800">0</div>
+                        <div class="text-xs text-slate-400 mt-1">จากแพ็กเกจทั้งหมด</div>
+                    </div>
+                </div>
+
+                <!-- Chart + Top Tours Table -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <div class="lg:col-span-7 bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                        <h3 class="font-bold text-slate-800 mb-4 flex items-center gap-2"><i class="fa-solid fa-chart-column text-primary"></i> ยอดขายรวมแยกตามภูมิภาค (บาท)</h3>
+                        <div class="h-64"><canvas id="regionSalesChart"></canvas></div>
+                    </div>
+                    <div class="lg:col-span-5 bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                        <h3 class="font-bold text-slate-800 mb-4 flex items-center gap-2"><i class="fa-solid fa-trophy text-accent"></i> แพ็กเกจทัวร์ยอดนิยม</h3>
+                        <div id="admin-popular-tours" class="space-y-3"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 8. MANAGE TOURS -->
+            <section id="admin-view-tours" class="admin-view hidden">
+                <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
+                    <div>
+                        <h1 class="text-2xl font-bold text-primary">จัดการแพ็กเกจทัวร์และรอบเดินทาง</h1>
+                        <p class="text-sm text-slate-500">เพิ่ม แก้ไข เปิด-ปิดสถานะ หรือลบแพ็กเกจทัวร์สำเร็จรูป</p>
+                    </div>
+                    <button onclick="openTourModal()" class="bg-accent hover:bg-accent-hover text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition flex items-center gap-2">
+            <i class="fa-solid fa-plus"></i> เพิ่มแพ็กเกจใหม่
+          </button>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="p-4 border-b border-slate-100 flex flex-wrap gap-3 justify-between items-center">
+                        <div class="relative w-full sm:w-72">
+                            <i class="fa-solid fa-search absolute left-3 top-2.5 text-slate-400 text-sm"></i>
+                            <input id="admin-tour-search" type="text" oninput="renderAdminTours()" placeholder="ค้นหาชื่อทัวร์หรือจังหวัด..." class="w-full pl-9 pr-3 py-1.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary">
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+                                <tr>
+                                    <th class="px-4 py-3">แพ็กเกจทัวร์</th>
+                                    <th class="px-4 py-3">ภูมิภาค / จังหวัด</th>
+                                    <th class="px-4 py-3">ราคา (ผู้ใหญ่)</th>
+                                    <th class="px-4 py-3">รอบที่เปิด</th>
+                                    <th class="px-4 py-3 text-center">สถานะ</th>
+                                    <th class="px-4 py-3 text-right">จัดการ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-tours-tbody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 9. VERIFY PAYMENTS -->
+            <section id="admin-view-payments" class="admin-view hidden">
+                <div class="mb-6">
+                    <h1 class="text-2xl font-bold text-primary">ตรวจสอบการชำระเงินและอนุมัติสลิป</h1>
+                    <p class="text-sm text-slate-500">ตรวจสอบหลักฐานการโอนเงินจากลูกค้าและยืนยันการจองทัวร์</p>
+                </div>
+
+                <div class="flex gap-2 mb-4 overflow-x-auto">
+                    <button onclick="setPaymentFilter('รอตรวจสอบการชำระเงิน')" data-pay-tab="รอตรวจสอบการชำระเงิน" class="pay-tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-primary text-white shadow-sm whitespace-nowrap">รอตรวจสอบ</button>
+                    <button onclick="setPaymentFilter('จองสำเร็จ')" data-pay-tab="จองสำเร็จ" class="pay-tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-600 border border-slate-200 whitespace-nowrap">อนุมัติแล้ว</button>
+                    <button onclick="setPaymentFilter('ไม่ผ่านการตรวจสอบ')" data-pay-tab="ไม่ผ่านการตรวจสอบ" class="pay-tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-600 border border-slate-200 whitespace-nowrap">ไม่ผ่านการตรวจสอบ</button>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+                                <tr>
+                                    <th class="px-4 py-3">รหัสการจอง</th>
+                                    <th class="px-4 py-3">ชื่อลูกค้า</th>
+                                    <th class="px-4 py-3">แพ็กเกจทัวร์</th>
+                                    <th class="px-4 py-3">ยอดเงิน</th>
+                                    <th class="px-4 py-3">วัน-เวลาที่โอน</th>
+                                    <th class="px-4 py-3 text-center">สถานะ</th>
+                                    <th class="px-4 py-3 text-right">การดำเนินการ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-payments-tbody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                    <div id="admin-payments-empty" class="hidden p-10 text-center text-slate-400 text-sm">ไม่มีรายการในหมวดหมู่นี้</div>
+                </div>
+            </section>
+
+            <!-- 10. USERS & MASTER DATA -->
+            <section id="admin-view-users" class="admin-view hidden">
+                <div class="mb-6">
+                    <h1 class="text-2xl font-bold text-primary">จัดการผู้ใช้งานและข้อมูลพื้นฐาน</h1>
+                    <p class="text-sm text-slate-500">จัดการสิทธิ์บัญชีสมาชิกและดูหมวดหมู่ภูมิภาค/จังหวัด</p>
+                </div>
+
+                <div class="flex gap-2 mb-4">
+                    <button onclick="switchUserMasterTab('users')" id="tab-master-users" class="px-4 py-2 rounded-xl text-sm font-semibold bg-primary text-white shadow-sm">บัญชีผู้ใช้งาน</button>
+                    <button onclick="switchUserMasterTab('regions')" id="tab-master-regions" class="px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-600 border border-slate-200">หมวดหมู่ภูมิภาค / จังหวัด</button>
+                </div>
+
+                <div id="master-panel-users" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+                                <tr>
+                                    <th class="px-4 py-3">รหัส</th>
+                                    <th class="px-4 py-3">ชื่อ-นามสกุล</th>
+                                    <th class="px-4 py-3">อีเมล / เบอร์โทร</th>
+                                    <th class="px-4 py-3">สิทธิ์การใช้งาน</th>
+                                    <th class="px-4 py-3 text-center">สถานะ</th>
+                                    <th class="px-4 py-3 text-right">จัดการ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-users-tbody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="master-panel-regions" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ==================== MODALS ==================== -->
+
+    <!-- Auth Modal (Login / Register) -->
+    <div id="modal-auth" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
+            <div class="flex border-b border-slate-200">
+                <button id="auth-tab-login" onclick="switchAuthTab('login')" class="flex-1 py-3.5 text-sm font-bold text-primary border-b-2 border-primary">เข้าสู่ระบบ</button>
+                <button id="auth-tab-register" onclick="switchAuthTab('register')" class="flex-1 py-3.5 text-sm font-semibold text-slate-500 border-b-2 border-transparent">สมัครสมาชิก</button>
+                <button onclick="closeModal('modal-auth')" class="px-4 text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="p-6">
+                <!-- Login Form -->
+                <form id="form-login" onsubmit="handleLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">อีเมล</label>
+                        <input id="login-email" type="email" required placeholder="customer@thaitour.demo" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">รหัสผ่าน</label>
+                        <input id="login-password" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary">
+                    </div>
+                    <button type="submit" class="w-full bg-primary hover:bg-primary-dark text-white font-semibold py-2.5 rounded-xl transition text-sm">เข้าสู่ระบบ</button>
+                    <div class="pt-3 border-t border-slate-100 text-center">
+                        <p class="text-xs text-slate-500 mb-2">สำหรับทดสอบระบบอย่างรวดเร็ว:</p>
+                        <button type="button" onclick="demoLogin()" class="w-full bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-semibold py-2 rounded-xl text-xs transition">
+              <i class="fa-solid fa-bolt mr-1"></i> เข้าสู่ระบบด่วนด้วยบัญชีทดสอบ (สมชาย ใจดี)
+            </button>
+                    </div>
+                </form>
+                <!-- Register Form -->
+                <form id="form-register" onsubmit="handleRegister(event)" class="space-y-3 hidden">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อ-นามสกุล</label>
+                        <input id="reg-name" type="text" required placeholder="เช่น มานี มีใจ" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">อีเมล</label>
+                        <input id="reg-email" type="email" required placeholder="email@example.com" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">เบอร์โทรศัพท์</label>
+                        <input id="reg-phone" type="tel" required placeholder="081-234-5678" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">รหัสผ่าน</label>
+                        <input id="reg-password" type="password" required minlength="4" placeholder="อย่างน้อย 4 ตัวอักษร" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary">
+                    </div>
+                    <button type="submit" class="w-full bg-accent hover:bg-accent-hover text-white font-semibold py-2.5 rounded-xl transition text-sm mt-2">สมัครสมาชิก</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Voucher Modal -->
+    <div id="modal-voucher" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden">
+            <div class="bg-primary text-white p-4 flex justify-between items-center">
+                <div class="font-bold flex items-center gap-2"><i class="fa-solid fa-ticket text-accent"></i> ใบยืนยันการจองทัวร์ (E-Voucher)</div>
+                <button onclick="closeModal('modal-voucher')" class="text-white/80 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div id="voucher-body" class="p-6"></div>
+        </div>
+    </div>
+
+    <!-- Admin Add/Edit Tour Modal -->
+    <div id="modal-tour-form" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="p-4 border-b border-slate-200 flex justify-between items-center bg-slate-50">
+                <h3 id="modal-tour-title" class="font-bold text-primary">เพิ่มแพ็กเกจทัวร์ใหม่</h3>
+                <button onclick="closeModal('modal-tour-form')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="form-admin-tour" onsubmit="saveAdminTour(event)" class="p-5 overflow-y-auto space-y-4 text-sm">
+                <input type="hidden" id="tour-form-id">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อแพ็กเกจทัวร์ *</label>
+                        <input id="tour-form-name" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-200">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">ภูมิภาค *</label>
+                        <select id="tour-form-region" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white">
+              <option value="ภาคเหนือ">ภาคเหนือ</option>
+              <option value="ภาคกลาง">ภาคกลาง</option>
+              <option value="ภาคอีสาน">ภาคอีสาน</option>
+              <option value="ภาคใต้">ภาคใต้</option>
+            </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">จังหวัด *</label>
+                        <input id="tour-form-province" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-200">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">จำนวนวันเดินทาง *</label>
+                        <input id="tour-form-days" type="number" min="1" max="10" required value="3" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">ระยะเวลาแสดงผล (เช่น 3 วัน 2 คืน)</label>
+                        <input id="tour-form-duration-text" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-200">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">ราคาผู้ใหญ่ (บาท) *</label>
+                        <input id="tour-form-price-adult" type="number" min="0" required class="w-full px-3 py-2 rounded-xl border border-slate-200">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">ราคาเด็ก (บาท) *</label>
+                        <input id="tour-form-price-child" type="number" min="0" required class="w-full px-3 py-2 rounded-xl border border-slate-200">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">URL รูปภาพหน้าปก</label>
+                        <input id="tour-form-image" type="url" placeholder="https://images.unsplash.com/..." class="w-full px-3 py-2 rounded-xl border border-slate-200">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">คำอธิบายภาพรวม</label>
+                        <textarea id="tour-form-desc" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-200"></textarea>
+                    </div>
+                    <div class="sm:col-span-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                        <label class="block text-xs font-semibold text-slate-700 mb-2">เพิ่มรอบการเดินทางใหม่ (สำหรับทดสอบ)</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <input id="tour-form-new-date" type="text" placeholder="เช่น 20-22 ก.พ. 2570" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs">
+                            <input id="tour-form-new-seats" type="number" min="1" value="15" placeholder="จำนวนที่นั่ง" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs">
+                            <span class="text-[11px] text-slate-500 flex items-center">ระบบจะเพิ่มรอบนี้เมื่อกดบันทึก</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('modal-tour-form')" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-semibold hover:bg-slate-50">ยกเลิก</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-primary text-white font-semibold hover:bg-primary-dark">บันทึกข้อมูล</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin Verify Slip Modal -->
+    <div id="modal-verify-slip" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop p-4">
+        <div class="bg-white rounded-2xl max-w-3xl w-full shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+            <div class="p-4 border-b border-slate-200 flex justify-between items-center bg-slate-50">
+                <h3 class="font-bold text-primary flex items-center gap-2"><i class="fa-solid fa-file-invoice-dollar"></i> ตรวจสอบหลักฐานการชำระเงิน</h3>
+                <button onclick="closeModal('modal-verify-slip')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div id="verify-slip-body" class="p-5 overflow-y-auto"></div>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+    <script>
+        // ---------- INITIAL SEED DATA ----------
+        const DEFAULT_USERS = [{
+            id: 1,
+            name: 'สมชาย ใจดี',
+            email: 'customer@thaitour.demo',
+            phone: '081-234-5678',
+            password: '1234',
+            role: 'Customer',
+            active: true
+        }, {
+            id: 2,
+            name: 'ศิริพร รักไทย',
+            email: 'siriporn@example.com',
+            phone: '089-999-1122',
+            password: '1234',
+            role: 'Customer',
+            active: true
+        }, {
+            id: 3,
+            name: 'ผู้ดูแลระบบ หลัก',
+            email: 'admin@thaitour.demo',
+            phone: '02-123-4567',
+            password: 'admin',
+            role: 'Admin',
+            active: true
+        }];
+
+        const DEFAULT_TOURS = [{
+            id: 'T001',
+            name: 'เชียงใหม่ - ดอยอินทนนท์ - แม่กำปอง',
+            region: 'ภาคเหนือ',
+            province: 'เชียงใหม่',
+            days: 3,
+            durationText: '3 วัน 2 คืน',
+            priceAdult: 5900,
+            priceChild: 4500,
+            image: 'https://images.unsplash.com/photo-1598971861713-54ad16a7e72e?auto=format&fit=crop&w=900&q=80',
+            active: true,
+            description: 'สัมผัสอากาศบริสุทธิ์บนยอดดอยสูงสุดแดนสยาม เดินเล่นชมวิถีชีวิตสโลว์ไลฟ์ที่หมู่บ้านแม่กำปอง และไหว้พระธาตุคู่บ้านคู่เมืองเชียงใหม่',
+            itinerary: [{
+                day: 'วันที่ 1',
+                title: 'รับที่สนามบินเชียงใหม่ - พระธาตุดอยสุเทพ - ถนนคนเดิน',
+                desc: 'เดินทางถึงเชียงใหม่ ไหว้พระขอพรดอยสุเทพ เช็กอินโรงแรมย่านนิมมาน'
+            }, {
+                day: 'วันที่ 2',
+                title: 'อุทยานแห่งชาติดอยอินทนนท์ - พระมหาธาตุ - กิ่วแม่ปาน',
+                desc: 'ชมทะเลหมอกยามเช้า เดินเส้นทางธรรมชาติ และชิมกาแฟสดบนดอย'
+            }, {
+                day: 'วันที่ 3',
+                title: 'หมู่บ้านแม่กำปอง - ซื้อของฝากตลาดวโรรส - เดินทางกลับ',
+                desc: 'จิบกาแฟชมวิวมุมสูง ซื้อไส้อั่วน้ำพริกหนุ่ม ส่งกลับสนามบิน'
+            }],
+            included: ['ที่พักโรงแรม 4 ดาว 2 คืน พร้อมอาหารเช้า', 'รถตู้ VIP ปรับอากาศพร้อมคนขับ', 'อาหารกลางวัน 3 มื้อ', 'ไกด์ท้องถิ่นและประกันอุบัติเหตุ'],
+            excluded: ['ตั๋วเครื่องบินไป-กลับ', 'ค่าใช้จ่ายส่วนตัวนอกเหนือจากโปรแกรม'],
+            schedules: [{
+                id: 'S101',
+                dateText: '15–17 ม.ค. 2570',
+                maxSeats: 12,
+                availableSeats: 8
+            }, {
+                id: 'S102',
+                dateText: '22–24 ม.ค. 2570',
+                maxSeats: 12,
+                availableSeats: 12
+            }]
+        }, {
+            id: 'T002',
+            name: 'กระบี่ - หมู่เกาะพีพี - อ่าวมาหยา',
+            region: 'ภาคใต้',
+            province: 'กระบี่',
+            days: 3,
+            durationText: '3 วัน 2 คืน',
+            priceAdult: 6500,
+            priceChild: 4900,
+            image: 'https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?auto=format&fit=crop&w=900&q=80',
+            active: true,
+            description: 'ดำน้ำดูปะการังน้ำตื้นสุดฟินที่ทะเลแหวก เกาะปอดะ และสัมผัสความงามระดับโลกที่อ่าวมาหยา เกาะพีพี โดยเรือสปีดโบ๊ท',
+            itinerary: [{
+                day: 'วันที่ 1',
+                title: 'กระบี่ - สระมรกต - น้ำตกร้อน - อ่าวนาง',
+                desc: 'เช็กอินรีสอร์ทติดหาดอ่าวนาง เดินเล่นชมพระอาทิตย์ตก'
+            }, {
+                day: 'วันที่ 2',
+                title: 'ทัวร์เกาะพีพี - อ่าวมาหยา - ปิเละลากูน - เกาะไผ่',
+                desc: 'ล่องเรือสปีดโบ๊ท ดำน้ำชมปะการัง และทานบุฟเฟ่ต์บนเกาะพีพีดอน'
+            }, {
+                day: 'วันที่ 3',
+                title: 'จุดชมวิวเขานาบน้ำ - ซื้อของฝาก - เดินทางกลับ',
+                desc: 'พักผ่อนตามอัธยาศัย ซื้อของฝากเมืองกระบี่ ส่งกลับสนามบิน'
+            }],
+            included: ['ที่พักรีสอร์ทติดทะเล 2 คืน', 'เรือสปีดโบ๊ทพร้อมอุปกรณ์ดำน้ำ', 'ค่าธรรมเนียมอุทยานแห่งชาติ', 'อาหาร 5 มื้อ และประกันภัย'],
+            excluded: ['ตั๋วเครื่องบินไป-กลับ', 'ค่าเช่าฟิน (ตีนกบ) และค่าใช้จ่ายส่วนตัว'],
+            schedules: [{
+                id: 'S201',
+                dateText: '18–20 ม.ค. 2570',
+                maxSeats: 16,
+                availableSeats: 10
+            }, {
+                id: 'S202',
+                dateText: '05–07 ก.พ. 2570',
+                maxSeats: 16,
+                availableSeats: 14
+            }]
+        }, {
+            id: 'T003',
+            name: 'ภูเก็ต - เกาะราชา - เกาะเฮ',
+            region: 'ภาคใต้',
+            province: 'ภูเก็ต',
+            days: 3,
+            durationText: '3 วัน 2 คืน',
+            priceAdult: 7200,
+            priceChild: 5400,
+            image: 'https://images.unsplash.com/photo-1589394815804-964ed0be2eb5?auto=format&fit=crop&w=900&q=80',
+            active: true,
+            description: 'ล่องเรือคาตามารันสุดหรูสู่เกาะราชาและเกาะเฮ ชมเมืองเก่าชิโนโปรตุกีส และชิมอาหารพื้นเมืองภูเก็ต',
+            itinerary: [{
+                day: 'วันที่ 1',
+                title: 'เมืองเก่าภูเก็ต - แหลมพรหมเทพ',
+                desc: 'ถ่ายรูปตึกเก่าสุดคลาสสิกและชมพระอาทิตย์ตกที่สวยที่สุด'
+            }, {
+                day: 'วันที่ 2',
+                title: 'ล่องเรือคาตามารัน เกาะราชา - เกาะเฮ',
+                desc: 'ดำน้ำชมปลาทะเลสีสันสดใส พักผ่อนบนหาดทรายขาวละเอียด'
+            }, {
+                day: 'วันที่ 3',
+                title: 'วัดฉลอง - คาเฟ่วิวทะเล - เดินทางกลับ',
+                desc: 'ไหว้พระขอพรหลวงพ่อแช่ม ก่อนเดินทางกลับโดยสวัสดิภาพ'
+            }],
+            included: ['โรงแรม 4 ดาว ย่านป่าตอง 2 คืน', 'เรือคาตามารันพร้อมอาหารกลางวัน', 'รถรับ-ส่งสนามบิน'],
+            excluded: ['ตั๋วเครื่องบิน', 'กิจกรรมทางน้ำเพิ่มเติม (พาราเซล/บานาน่าโบ๊ท)'],
+            schedules: [{
+                id: 'S301',
+                dateText: '25–27 ม.ค. 2570',
+                maxSeats: 15,
+                availableSeats: 9
+            }]
+        }, {
+            id: 'T004',
+            name: 'เขาใหญ่ - ปากช่อง - วังน้ำเขียว',
+            region: 'ภาคกลาง',
+            province: 'นครราชสีมา',
+            days: 2,
+            durationText: '2 วัน 1 คืน',
+            priceAdult: 3500,
+            priceChild: 2700,
+            image: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80',
+            active: true,
+            description: 'สูดโอโซนบริสุทธิ์ใกล้กรุงเทพฯ เที่ยวคาเฟ่สไตล์ยุโรป อุทยานแห่งชาติเขาใหญ่ และฟาร์มโชคชัย',
+            itinerary: [{
+                day: 'วันที่ 1',
+                title: 'กรุงเทพฯ - ฟาร์มโชคชัย - อุทยานฯ เขาใหญ่ - ที่พัก',
+                desc: 'สนุกกับกิจกรรมฟาร์ม แวะคาเฟ่และปิ้งย่างมื้อค่ำท่ามกลางสายหมอก'
+            }, {
+                day: 'วันที่ 2',
+                title: 'ทุ่งดอกไม้ - ไร่องุ่น - ตลาดกลางดง - กรุงเทพฯ',
+                desc: 'ถ่ายรูปเช็กอินจุใจ ซื้อของฝากและเดินทางกลับกรุงเทพฯ'
+            }],
+            included: ['ที่พักรีสอร์ทเขาใหญ่ 1 คืน', 'รถตู้ปรับอากาศไป-กลับกรุงเทพฯ', 'อาหาร 3 มื้อ', 'ค่าเข้าชมสถานที่'],
+            excluded: ['ค่าใช้จ่ายส่วนตัวและเครื่องดื่มแอลกอฮอล์'],
+            schedules: [{
+                id: 'S401',
+                dateText: '10–11 ม.ค. 2570',
+                maxSeats: 10,
+                availableSeats: 6
+            }, {
+                id: 'S402',
+                dateText: '24–25 ม.ค. 2570',
+                maxSeats: 10,
+                availableSeats: 10
+            }]
+        }, {
+            id: 'T005',
+            name: 'พระนครศรีอยุธยา - ไหว้พระ 9 วัด & ตลาดน้ำ',
+            region: 'ภาคกลาง',
+            province: 'พระนครศรีอยุธยา',
+            days: 1,
+            durationText: '1 วัน (ไปเช้า-เย็นกลับ)',
+            priceAdult: 1590,
+            priceChild: 1200,
+            image: 'https://images.unsplash.com/photo-1563492065599-3520f775eeed?auto=format&fit=crop&w=900&q=80',
+            active: true,
+            description: 'ย้อนรอยกรุงเก่า เที่ยวชมโบราณสถานมรดกโลก ไหว้พระขอพร 9 วัดดัง และอิ่มอร่อยกับกุ้งแม่น้ำเผา',
+            itinerary: [{
+                day: 'วันที่ 1',
+                title: 'กรุงเทพฯ - วัดมหาธาตุ - วัดไชยวัฒนาราม - ตลาดน้ำอโยธยา',
+                desc: 'เดินทาง 07:30 น. ชมโบราณสถานสำคัญ ทานมื้อเที่ยงกุ้งแม่น้ำ และเดินทางกลับ 18:00 น.'
+            }],
+            included: ['รถตู้ปรับอากาศไป-กลับ', 'อาหารกลางวัน 1 มื้อ (เมนูกุ้งแม่น้ำ)', 'มัคคุเทศก์นำเที่ยวและค่าเข้าชม'],
+            excluded: ['ค่าเช่าชุดไทยและค่าใช้จ่ายส่วนตัว'],
+            schedules: [{
+                id: 'S501',
+                dateText: '11 ม.ค. 2570',
+                maxSeats: 18,
+                availableSeats: 12
+            }, {
+                id: 'S502',
+                dateText: '18 ม.ค. 2570',
+                maxSeats: 18,
+                availableSeats: 18
+            }]
+        }, {
+            id: 'T006',
+            name: 'อุบลราชธานี - สามพันโบก - ผาแต้ม',
+            region: 'ภาคอีสาน',
+            province: 'อุบลราชธานี',
+            days: 3,
+            durationText: '3 วัน 2 คืน',
+            priceAdult: 4800,
+            priceChild: 3600,
+            image: 'https://images.unsplash.com/photo-1583417319070-4a69db38a482?auto=format&fit=crop&w=900&q=80',
+            active: true,
+            description: 'ชมความมหัศจรรย์แกรนด์แคนยอนเมืองไทยที่สามพันโบก รับแสงแรกก่อนใครที่ผาแต้ม และไหว้พระวัดสิรินธรวรารามภูพร้าว',
+            itinerary: [{
+                day: 'วันที่ 1',
+                title: 'อุบลฯ - วัดทุ่งศรีเมือง - วัดสิรินธรวรารามภูพร้าว',
+                desc: 'ชมจิตรกรรมเรืองแสงต้นกัลปพฤกษ์ยามค่ำคืน'
+            }, {
+                day: 'วันที่ 2',
+                title: 'ผาแต้ม - เสาเฉลียง - ล่องเรือสามพันโบก',
+                desc: 'ชมภาพเขียนสีโบราณและล่องเรือชมโขดหินริมโขง'
+            }, {
+                day: 'วันที่ 3',
+                title: 'หาดชมดาว - ซื้อหมูยอของฝาก - เดินทางกลับ',
+                desc: 'ถ่ายรูปมุม Unseen ก่อนส่งสนามบินอุบลราชธานี'
+            }],
+            included: ['ที่พักโรงแรม 2 คืน', 'รถตู้พร้อมคนขับ', 'เรือล่องแม่น้ำโขงชมสามพันโบก', 'อาหาร 4 มื้อ'],
+            excluded: ['ตั๋วเครื่องบินไป-กลับ', 'ค่าใช้จ่ายส่วนตัว'],
+            schedules: [{
+                id: 'S601',
+                dateText: '20–22 ก.พ. 2570',
+                maxSeats: 12,
+                availableSeats: 7
+            }]
+        }];
+
+        const SAMPLE_SLIP_SVG = 'data:image/svg+xml;utf8,' + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="360" height="480" viewBox="0 0 360 480">
+        <rect width="360" height="480" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" rx="16"/>
+        <rect width="360" height="72" fill="#0F4C81" rx="16"/>
+        <rect y="50" width="360" height="22" fill="#0F4C81"/>
+        <text x="180" y="42" font-family="sans-serif" font-size="18" font-weight="bold" fill="white" text-anchor="middle">หลักฐานการโอนเงิน (จำลอง)</text>
+        <circle cx="180" cy="120" r="24" fill="#10b981"/>
+        <text x="180" y="128" font-family="sans-serif" font-size="24" fill="white" text-anchor="middle">✓</text>
+        <text x="180" y="168" font-family="sans-serif" font-size="16" font-weight="bold" fill="#0f172a" text-anchor="middle">โอนเงินสำเร็จ</text>
+        <text x="180" y="190" font-family="sans-serif" font-size="12" fill="#64748b" text-anchor="middle">ธ.กสิกรไทย • PromptPay</text>
+        <line x1="30" y1="215" x2="330" y2="215" stroke="#e2e8f0" stroke-width="2"/>
+        <text x="35" y="250" font-family="sans-serif" font-size="13" fill="#64748b">จากบัญชี:</text>
+        <text x="325" y="250" font-family="sans-serif" font-size="13" font-weight="bold" fill="#1e293b" text-anchor="end">นายสมชาย ใจดี (XXX-X-XX123-4)</text>
+        <text x="35" y="285" font-family="sans-serif" font-size="13" fill="#64748b">ไปยังบัญชี:</text>
+        <text x="325" y="285" font-family="sans-serif" font-size="13" font-weight="bold" fill="#1e293b" text-anchor="end">บจก. ไทยทัวร์ ทราเวล</text>
+        <text x="35" y="320" font-family="sans-serif" font-size="13" fill="#64748b">วันที่-เวลา:</text>
+        <text x="325" y="320" font-family="sans-serif" font-size="13" font-weight="bold" fill="#1e293b" text-anchor="end">28 ธ.ค. 2569 14:30 น.</text>
+        <line x1="30" y1="350" x2="330" y2="350" stroke="#e2e8f0" stroke-dasharray="6,4" stroke-width="2"/>
+        <text x="35" y="395" font-family="sans-serif" font-size="15" font-weight="bold" fill="#0F4C81">จำนวนเงิน:</text>
+        <text x="325" y="395" font-family="sans-serif" font-size="22" font-weight="bold" fill="#10b981" text-anchor="end">11,800.00 ฿</text>
+        <text x="180" y="445" font-family="sans-serif" font-size="11" fill="#94a3b8" text-anchor="middle">Ref: TT20261228143099</text>
+      </svg>
+    `);
+
+        const DEFAULT_BOOKINGS = [{
+            bookingCode: 'BK-2026-001',
+            userId: 1,
+            customerName: 'สมชาย ใจดี',
+            customerEmail: 'customer@thaitour.demo',
+            customerPhone: '081-234-5678',
+            tourId: 'T001',
+            tourName: 'เชียงใหม่ - ดอยอินทนนท์ - แม่กำปอง',
+            region: 'ภาคเหนือ',
+            scheduleId: 'S101',
+            scheduleDate: '15–17 ม.ค. 2570',
+            adultCount: 2,
+            childCount: 0,
+            totalPrice: 11800,
+            note: 'ขอที่นั่งแถวหน้าในรถตู้ครับ',
+            status: 'จองสำเร็จ',
+            createdAt: '2026-12-26 10:15',
+            payment: {
+                transferDateTime: '2026-12-26T11:00',
+                slipImage: SAMPLE_SLIP_SVG,
+                rejectReason: ''
+            }
+        }, {
+            bookingCode: 'BK-2026-002',
+            userId: 2,
+            customerName: 'ศิริพร รักไทย',
+            customerEmail: 'siriporn@example.com',
+            customerPhone: '089-999-1122',
+            tourId: 'T002',
+            tourName: 'กระบี่ - หมู่เกาะพีพี - อ่าวมาหยา',
+            region: 'ภาคใต้',
+            scheduleId: 'S201',
+            scheduleDate: '18–20 ม.ค. 2570',
+            adultCount: 2,
+            childCount: 1,
+            totalPrice: 17900,
+            note: 'มีเด็ก 1 คน ขอเสื้อชูชีพไซส์เล็ก',
+            status: 'รอตรวจสอบการชำระเงิน',
+            createdAt: '2026-12-28 09:20',
+            payment: {
+                transferDateTime: '2026-12-28T09:45',
+                slipImage: SAMPLE_SLIP_SVG,
+                rejectReason: ''
+            }
+        }];
+
+        // ---------- STATE & STORAGE ----------
+        const STORAGE_KEY = 'thaitour_app_state_v1';
+        let state = loadState();
+        let currentBookingDraft = null;
+        let currentDetailTourId = null;
+        let currentDetailTab = 'overview';
+        let currentPaymentBookingCode = null;
+        let uploadedSlipDataUrl = '';
+        let adminPaymentFilter = 'รอตรวจสอบการชำระเงิน';
+        let regionChartInstance = null;
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) return JSON.parse(saved);
+            } catch (e) {
+                console.error(e);
+            }
+            return {
+                users: DEFAULT_USERS,
+                tours: DEFAULT_TOURS,
+                bookings: DEFAULT_BOOKINGS,
+                currentUser: DEFAULT_USERS[0] // Auto-login demo customer for immediate ease of testing
+            };
+        }
+
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            updateAdminBadge();
+        }
+
+        // ---------- UTILITIES ----------
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-red-600 text-white',
+                info: 'bg-primary text-white',
+                warning: 'bg-amber-500 text-white'
+            };
+            const icon = {
+                success: 'fa-circle-check',
+                error: 'fa-circle-exclamation',
+                info: 'fa-circle-info',
+                warning: 'fa-triangle-exclamation'
+            };
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg text-sm font-medium transition transform ${colors[type] || colors.info}`;
+            el.innerHTML = `<i class="fa-solid ${icon[type] || icon.info}"></i> <span>${message}</span>`;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(10px)';
+                setTimeout(() => el.remove(), 300);
+            }, 3200);
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+
+        function formatPrice(num) {
+            return Number(num || 0).toLocaleString('th-TH') + ' ฿';
+        }
+
+        function getStatusBadge(status) {
+            const map = {
+                'รอชำระเงิน': '<span class="status-badge bg-amber-100 text-amber-800"><i class="fa-solid fa-clock"></i> รอชำระเงิน</span>',
+                'รอตรวจสอบการชำระเงิน': '<span class="status-badge bg-blue-100 text-blue-800"><i class="fa-solid fa-hourglass-half"></i> รอตรวจสอบการชำระเงิน</span>',
+                'จองสำเร็จ': '<span class="status-badge bg-emerald-100 text-emerald-800"><i class="fa-solid fa-circle-check"></i> จองสำเร็จ</span>',
+                'ไม่ผ่านการตรวจสอบ': '<span class="status-badge bg-red-100 text-red-800"><i class="fa-solid fa-circle-xmark"></i> ไม่ผ่านการตรวจสอบ</span>',
+                'ยกเลิกแล้ว': '<span class="status-badge bg-slate-200 text-slate-600"><i class="fa-solid fa-ban"></i> ยกเลิกแล้ว</span>'
+            };
+            return map[status] || `<span class="status-badge bg-slate-100 text-slate-700">${status}</span>`;
+        }
+
+        // ---------- MODE & NAVIGATION ----------
+        function switchMode(mode) {
+            const customerPortal = document.getElementById('customer-portal');
+            const adminPortal = document.getElementById('admin-portal');
+            const customerNav = document.getElementById('customer-nav-links');
+            const mobileCustomerNav = document.getElementById('mobile-customer-nav');
+            const btnCust = document.getElementById('btn-mode-customer');
+            const btnAdmin = document.getElementById('btn-mode-admin');
+
+            if (mode === 'admin') {
+                customerPortal.classList.add('hidden');
+                adminPortal.classList.remove('hidden');
+                customerNav.classList.add('md:hidden');
+                mobileCustomerNav.classList.add('hidden');
+                btnAdmin.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-accent text-white shadow-sm';
+                btnCust.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-primary';
+                showAdminView('reports');
+            } else {
+                adminPortal.classList.add('hidden');
+                customerPortal.classList.remove('hidden');
+                customerNav.classList.remove('md:hidden');
+                mobileCustomerNav.classList.remove('hidden');
+                btnCust.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-primary text-white shadow-sm';
+                btnAdmin.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-primary';
+                showCustomerView('home');
+            }
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        }
+
+        function showCustomerView(viewName) {
+            document.querySelectorAll('.customer-view').forEach(v => v.classList.add('hidden'));
+            document.getElementById(`view-${viewName}`).classList.remove('hidden');
+            if (viewName === 'home') renderHomeFeatured();
+            if (viewName === 'tours') renderToursList();
+            if (viewName === 'history') renderBookingHistory();
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        }
+
+        function showAdminView(viewName) {
+            document.querySelectorAll('.admin-view').forEach(v => v.classList.add('hidden'));
+            document.getElementById(`admin-view-${viewName}`).classList.remove('hidden');
+            document.querySelectorAll('.admin-nav-btn').forEach(btn => {
+                if (btn.dataset.adminTab === viewName) {
+                    btn.className = 'admin-nav-btn flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl transition whitespace-nowrap bg-white/15 text-white font-semibold';
+                } else {
+                    btn.className = 'admin-nav-btn flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl transition whitespace-nowrap text-blue-100 hover:bg-white/10';
+                }
+            });
+            if (viewName === 'reports') renderAdminReports();
+            if (viewName === 'tours') renderAdminTours();
+            if (viewName === 'payments') renderAdminPayments();
+            if (viewName === 'users') renderAdminUsers();
+        }
+
+        function updateAdminBadge() {
+            const pending = state.bookings.filter(b => b.status === 'รอตรวจสอบการชำระเงิน').length;
+            const badge = document.getElementById('admin-pending-badge');
+            if (badge) badge.textContent = pending;
+        }
+
+        // ---------- AUTH ----------
+        function renderAuthArea() {
+            const el = document.getElementById('auth-area');
+            if (state.currentUser) {
+                el.innerHTML = `
+          <div class="hidden sm:flex items-center gap-2 text-xs bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-xl">
+            <i class="fa-solid fa-circle-user text-primary text-base"></i>
+            <span class="font-semibold text-slate-700">${state.currentUser.name}</span>
+          </div>
+          <button onclick="logout()" title="ออกจากระบบ" class="p-2 text-slate-500 hover:text-red-600 transition text-sm"><i class="fa-solid fa-right-from-bracket"></i></button>
+        `;
+            } else {
+                el.innerHTML = `
+          <button onclick="openModal('modal-auth')" class="bg-primary hover:bg-primary-dark text-white px-3.5 py-1.5 rounded-xl text-xs font-semibold transition">เข้าสู่ระบบ</button>
+        `;
+            }
+        }
+
+        function switchAuthTab(tab) {
+            const isLogin = tab === 'login';
+            document.getElementById('form-login').classList.toggle('hidden', !isLogin);
+            document.getElementById('form-register').classList.toggle('hidden', isLogin);
+            document.getElementById('auth-tab-login').className = isLogin ? 'flex-1 py-3.5 text-sm font-bold text-primary border-b-2 border-primary' : 'flex-1 py-3.5 text-sm font-semibold text-slate-500 border-b-2 border-transparent';
+            document.getElementById('auth-tab-register').className = !isLogin ? 'flex-1 py-3.5 text-sm font-bold text-primary border-b-2 border-primary' : 'flex-1 py-3.5 text-sm font-semibold text-slate-500 border-b-2 border-transparent';
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value;
+            const user = state.users.find(u => u.email === email && u.password === password);
+            if (!user) return showToast('อีเมลหรือรหัสผ่านไม่ถูกต้อง', 'error');
+            if (!user.active) return showToast('บัญชีนี้ถูกระงับการใช้งาน', 'error');
+            state.currentUser = user;
+            saveState();
+            renderAuthArea();
+            closeModal('modal-auth');
+            showToast(`ยินดีต้อนรับคุณ ${user.name}`);
+        }
+
+        function demoLogin() {
+            state.currentUser = state.users[0];
+            saveState();
+            renderAuthArea();
+            closeModal('modal-auth');
+            showToast(`เข้าสู่ระบบด้วยบัญชีทดสอบ (${state.currentUser.name})`);
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('reg-name').value.trim();
+            const email = document.getElementById('reg-email').value.trim();
+            const phone = document.getElementById('reg-phone').value.trim();
+            const password = document.getElementById('reg-password').value;
+            if (state.users.some(u => u.email === email)) return showToast('อีเมลนี้ถูกใช้งานแล้ว', 'error');
+            const newUser = {
+                id: state.users.length + 1,
+                name,
+                email,
+                phone,
+                password,
+                role: 'Customer',
+                active: true
+            };
+            state.users.push(newUser);
+            state.currentUser = newUser;
+            saveState();
+            renderAuthArea();
+            closeModal('modal-auth');
+            showToast('สมัครสมาชิกและเข้าสู่ระบบสำเร็จ');
+        }
+
+        function logout() {
+            state.currentUser = null;
+            saveState();
+            renderAuthArea();
+            showToast('ออกจากระบบเรียบร้อยแล้ว', 'info');
+            showCustomerView('home');
+        }
+
+        // ---------- TOUR CARD HELPER ----------
+        function createTourCardHTML(t) {
+            const nextSeats = t.schedules.reduce((acc, s) => acc + s.availableSeats, 0);
+            return `
+        <div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-200 hover:shadow-md transition flex flex-col">
+          <div class="relative h-48 overflow-hidden bg-slate-200">
+            <img src="${t.image}" onerror="this.src='https://placehold.co/600x400/0F4C81/FFFFFF?text=ThaiTour'" alt="${t.name}" class="w-full h-full object-cover hover:scale-105 transition duration-300">
+            <span class="absolute top-3 left-3 bg-primary/90 text-white text-[11px] font-semibold px-2.5 py-1 rounded-full">${t.region}</span>
+            <span class="absolute bottom-3 right-3 bg-black/60 text-white text-[11px] px-2.5 py-1 rounded-full"><i class="fa-regular fa-clock mr-1"></i>${t.durationText}</span>
+          </div>
+          <div class="p-4 flex-1 flex flex-col">
+            <div class="text-xs text-slate-500 mb-1"><i class="fa-solid fa-location-dot text-accent mr-1"></i> ${t.province}</div>
+            <h3 class="font-bold text-slate-800 text-base mb-2 line-clamp-2">${t.name}</h3>
+            <p class="text-xs text-slate-500 line-clamp-2 mb-4">${t.description}</p>
+            <div class="mt-auto pt-3 border-t border-slate-100 flex items-center justify-between">
+              <div>
+                <div class="text-[11px] text-slate-400">เริ่มต้น / ท่าน</div>
+                <div class="text-lg font-bold text-primary">${formatPrice(t.priceAdult)}</div>
+              </div>
+              <button onclick="openTourDetail('${t.id}')" class="bg-accent hover:bg-accent-hover text-white px-4 py-2 rounded-xl text-xs font-semibold transition shadow-sm">
+                ดูรายละเอียด
+              </button>
+            </div>
+            <div class="text-[11px] text-emerald-600 mt-2"><i class="fa-solid fa-chair mr-1"></i> ว่างรวม ${nextSeats} ที่นั่ง (${t.schedules.length} รอบ)</div>
+          </div>
+        </div>
+      `;
+        }
+
+        // ---------- 1. HOME ----------
+        function renderHomeFeatured() {
+            const container = document.getElementById('home-featured-tours');
+            const activeTours = state.tours.filter(t => t.active).slice(0, 6);
+            container.innerHTML = activeTours.map(createTourCardHTML).join('');
+        }
+
+        function homeSearch() {
+            const kw = document.getElementById('home-search-keyword').value;
+            const reg = document.getElementById('home-search-region').value;
+            document.getElementById('filter-keyword').value = kw;
+            document.querySelectorAll('.filter-region').forEach(cb => cb.checked = (cb.value === reg));
+            showCustomerView('tours');
+        }
+
+        function filterByRegion(region) {
+            document.getElementById('filter-keyword').value = '';
+            document.querySelectorAll('.filter-region').forEach(cb => cb.checked = (cb.value === region));
+            showCustomerView('tours');
+        }
+
+        // ---------- 2. TOURS LIST ----------
+        function resetFilters() {
+            document.getElementById('filter-keyword').value = '';
+            document.querySelectorAll('.filter-region').forEach(cb => cb.checked = false);
+            document.getElementById('filter-max-price').value = 15000;
+            document.getElementById('filter-price-label').textContent = '15,000 ฿';
+            document.getElementById('filter-duration').value = '';
+            document.getElementById('filter-sort').value = 'recommended';
+            renderToursList();
+        }
+
+        function renderToursList() {
+            const kw = document.getElementById('filter-keyword').value.trim().toLowerCase();
+            const regions = Array.from(document.querySelectorAll('.filter-region:checked')).map(cb => cb.value);
+            const maxPrice = Number(document.getElementById('filter-max-price').value);
+            const duration = document.getElementById('filter-duration').value;
+            const sort = document.getElementById('filter-sort').value;
+
+            let list = state.tours.filter(t => {
+                if (!t.active) return false;
+                if (kw && !(t.name.toLowerCase().includes(kw) || t.province.toLowerCase().includes(kw))) return false;
+                if (regions.length > 0 && !regions.includes(t.region)) return false;
+                if (t.priceAdult > maxPrice) return false;
+                if (duration === '1' && t.days !== 1) return false;
+                if (duration === '2' && t.days !== 2) return false;
+                if (duration === '3' && t.days < 3) return false;
+                return true;
+            });
+
+            if (sort === 'price-asc') list.sort((a, b) => a.priceAdult - b.priceAdult);
+            if (sort === 'price-desc') list.sort((a, b) => b.priceAdult - a.priceAdult);
+
+            document.getElementById('tours-count').textContent = list.length;
+            const grid = document.getElementById('tours-grid');
+            const empty = document.getElementById('tours-empty');
+            if (list.length === 0) {
+                grid.innerHTML = '';
+                empty.classList.remove('hidden');
+            } else {
+                empty.classList.add('hidden');
+                grid.innerHTML = list.map(createTourCardHTML).join('');
+            }
+        }
+
+        // ---------- 3. TOUR DETAIL ----------
+        let detailAdults = 2;
+        let detailChildren = 0;
+
+        function openTourDetail(tourId) {
+            currentDetailTourId = tourId;
+            currentDetailTab = 'overview';
+            detailAdults = 2;
+            detailChildren = 0;
+            renderTourDetail();
+            showCustomerView('tour-detail');
+        }
+
+        function switchDetailTab(tab) {
+            currentDetailTab = tab;
+            renderTourDetailTabs();
+        }
+
+        function renderTourDetailTabs() {
+            const t = state.tours.find(x => x.id === currentDetailTourId);
+            document.querySelectorAll('.detail-tab-btn').forEach(b => {
+                b.className = b.dataset.tab === currentDetailTab ? 'detail-tab-btn pb-3 text-sm tab-active whitespace-nowrap' : 'detail-tab-btn pb-3 text-sm text-slate-500 hover:text-primary whitespace-nowrap';
+            });
+            const panel = document.getElementById('detail-tab-panel');
+            if (!panel) return;
+            if (currentDetailTab === 'overview') {
+                panel.innerHTML = `<p class="text-slate-600 text-sm leading-relaxed">${t.description}</p>`;
+            } else if (currentDetailTab === 'itinerary') {
+                panel.innerHTML = `
+          <div class="space-y-4">
+            ${t.itinerary.map((it, idx) => `
+              <div class="flex gap-4">
+                <div class="flex flex-col items-center">
+                  <div class="w-8 h-8 rounded-full bg-primary text-white text-xs font-bold flex items-center justify-center shrink-0">${idx + 1}</div>
+                  ${idx < t.itinerary.length - 1 ? '<div class="w-0.5 flex-1 bg-slate-200 my-1"></div>' : ''}
+                </div>
+                <div class="pb-3">
+                  <div class="text-xs font-bold text-accent">${it.day}</div>
+                  <div class="font-bold text-slate-800 text-sm">${it.title}</div>
+                  <p class="text-xs text-slate-500 mt-1">${it.desc}</p>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (currentDetailTab === 'include') {
+        panel.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+            <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-100">
+              <h4 class="font-bold text-emerald-800 mb-2"><i class="fa-solid fa-circle-check mr-1"></i> สิ่งที่รวมในแพ็กเกจ</h4>
+              <ul class="space-y-1.5 text-xs text-emerald-900">${t.included.map(i => `<li>• ${i}</li>`).join('')}</ul>
+            </div>
+            <div class="bg-red-50 p-4 rounded-xl border border-red-100">
+              <h4 class="font-bold text-red-800 mb-2"><i class="fa-solid fa-circle-xmark mr-1"></i> สิ่งที่ไม่รวม</h4>
+              <ul class="space-y-1.5 text-xs text-red-900">${t.excluded.map(i => `<li>• ${i}</li>`).join('')}</ul>
+            </div>
+          </div>
+        `;
+      } else {
+        panel.innerHTML = `
+          <ul class="space-y-2 text-xs text-slate-600 list-disc pl-5">
+            <li>ลูกค้าต้องชำระเงินภายใน 24 ชั่วโมงหลังจากยืนยันการจอง เพื่อรักษาสิทธิ์ที่นั่ง</li>
+            <li>ยกเลิกล่วงหน้าอย่างน้อย 7 วันก่อนเดินทาง รับเงินคืนเต็มจำนวน (หักค่าธรรมเนียมโอนถ้ามี)</li>
+            <li>สามารถเปลี่ยนชื่อผู้เดินทางได้ฟรี 1 ครั้ง ก่อนวันเดินทาง 3 วัน</li>
+          </ul>
+        `;
+      }
+    }
+
+    function updateDetailCalc() {
+      const t = state.tours.find(x => x.id === currentDetailTourId);
+      document.getElementById('detail-adult-count').textContent = detailAdults;
+      document.getElementById('detail-child-count').textContent = detailChildren;
+      const total = (detailAdults * t.priceAdult) + (detailChildren * t.priceChild);
+      document.getElementById('detail-total-price').textContent = formatPrice(total);
+    }
+
+    function renderTourDetail() {
+      const t = state.tours.find(x => x.id === currentDetailTourId);
+      const container = document.getElementById('tour-detail-content');
+      container.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Left Content -->
+          <div class="lg:col-span-8 space-y-6">
+            <div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-200">
+              <img src="${t.image}" onerror="this.src='https://placehold.co/900x500/0F4C81/FFFFFF?text=ThaiTour'" class="w-full h-64 sm:h-96 object-cover" alt="${t.name}">
+              <div class="p-6">
+                <div class="flex flex-wrap items-center gap-2 mb-2">
+                  <span class="px-2.5 py-0.5 rounded-full bg-blue-50 text-primary text-xs font-semibold">${t.region}</span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-xs font-medium"><i class="fa-solid fa-location-dot text-accent mr-1"></i>${t.province}</span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-xs font-medium"><i class="fa-regular fa-clock mr-1"></i>${t.durationText}</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-bold text-slate-800">${t.name}</h1>
+
+                <!-- Tabs -->
+                <div class="flex gap-6 border-b border-slate-200 mt-6 mb-4 overflow-x-auto">
+                  <button onclick="switchDetailTab('overview')" data-tab="overview" class="detail-tab-btn pb-3 text-sm tab-active whitespace-nowrap">ภาพรวม</button>
+                  <button onclick="switchDetailTab('itinerary')" data-tab="itinerary" class="detail-tab-btn pb-3 text-sm text-slate-500 hover:text-primary whitespace-nowrap">กำหนดการเดินทาง</button>
+                  <button onclick="switchDetailTab('include')" data-tab="include" class="detail-tab-btn pb-3 text-sm text-slate-500 hover:text-primary whitespace-nowrap">สิ่งที่รวม/ไม่รวม</button>
+                  <button onclick="switchDetailTab('terms')" data-tab="terms" class="detail-tab-btn pb-3 text-sm text-slate-500 hover:text-primary whitespace-nowrap">เงื่อนไขการจอง</button>
+                </div>
+                <div id="detail-tab-panel"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Sticky Booking Box -->
+          <div class="lg:col-span-4">
+            <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-200 sticky top-24">
+              <div class="flex justify-between items-baseline pb-4 mb-4 border-b border-slate-100">
+                <div>
+                  <div class="text-xs text-slate-500">ราคาผู้ใหญ่</div>
+                  <div class="text-2xl font-bold text-primary">${formatPrice(t.priceAdult)}</div>
+                </div>
+                <div class="text-right">
+                  <div class="text-xs text-slate-500">ราคาเด็ก</div>
+                  <div class="text-base font-semibold text-slate-700">${formatPrice(t.priceChild)}</div>
+                </div>
+              </div>
+
+              <div class="space-y-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">เลือกรอบวันที่เดินทาง</label>
+                  <select id="detail-schedule-select" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary">
+                    ${t.schedules.map(s => `<option value="${s.id}" ${s.availableSeats === 0 ? 'disabled' : ''}>${s.dateText} (ว่าง ${s.availableSeats} ที่นั่ง)</option>`).join('')}
+                  </select>
+                </div>
+
+                <div class="flex items-center justify-between bg-slate-50 p-3 rounded-xl border border-slate-200">
+                  <div>
+                    <div class="text-sm font-semibold text-slate-800">ผู้ใหญ่</div>
+                    <div class="text-xs text-slate-500">${formatPrice(t.priceAdult)} / ท่าน</div>
+                  </div>
+                  <div class="flex items-center gap-3">
+                    <button type="button" onclick="if(detailAdults>1){detailAdults--;updateDetailCalc();}" class="w-8 h-8 rounded-lg bg-white border border-slate-300 font-bold hover:bg-slate-100">-</button>
+                    <span id="detail-adult-count" class="w-5 text-center font-bold text-sm">2</span>
+                    <button type="button" onclick="detailAdults++;updateDetailCalc();" class="w-8 h-8 rounded-lg bg-white border border-slate-300 font-bold hover:bg-slate-100">+</button>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between bg-slate-50 p-3 rounded-xl border border-slate-200">
+                  <div>
+                    <div class="text-sm font-semibold text-slate-800">เด็ก (ต่ำกว่า 12 ปี)</div>
+                    <div class="text-xs text-slate-500">${formatPrice(t.priceChild)} / ท่าน</div>
+                  </div>
+                  <div class="flex items-center gap-3">
+                    <button type="button" onclick="if(detailChildren>0){detailChildren--;updateDetailCalc();}" class="w-8 h-8 rounded-lg bg-white border border-slate-300 font-bold hover:bg-slate-100">-</button>
+                    <span id="detail-child-count" class="w-5 text-center font-bold text-sm">0</span>
+                    <button type="button" onclick="detailChildren++;updateDetailCalc();" class="w-8 h-8 rounded-lg bg-white border border-slate-300 font-bold hover:bg-slate-100">+</button>
+                  </div>
+                </div>
+
+                <div class="flex justify-between items-center pt-3 border-t border-slate-100">
+                  <span class="font-semibold text-slate-700 text-sm">ราคารวมทั้งหมด</span>
+                  <span id="detail-total-price" class="text-2xl font-bold text-accent">${formatPrice(detailAdults * t.priceAdult)}</span>
+                </div>
+
+                <button onclick="proceedToBookingSummary()" class="w-full bg-accent hover:bg-accent-hover text-white font-bold py-3 rounded-xl shadow-md transition flex items-center justify-center gap-2">
+                  <i class="fa-solid fa-calendar-check"></i> จองทัวร์นี้
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      renderTourDetailTabs();
+      updateDetailCalc();
+    }
+
+    // ---------- 5. BOOKING SUMMARY ----------
+    function proceedToBookingSummary() {
+      if (!state.currentUser) {
+        showToast('กรุณาเข้าสู่ระบบก่อนทำการจองทัวร์', 'warning');
+        openModal('modal-auth');
+        return;
+      }
+      const t = state.tours.find(x => x.id === currentDetailTourId);
+      const schedId = document.getElementById('detail-schedule-select').value;
+      const sched = t.schedules.find(s => s.id === schedId);
+      const totalTravelers = detailAdults + detailChildren;
+      if (!sched || sched.availableSeats < totalTravelers) {
+        return showToast(`ที่นั่งว่างไม่เพียงพอ (เหลือ ${sched ? sched.availableSeats : 0} ที่นั่ง)`, 'error');
+      }
+      currentBookingDraft = {
+        tourId: t.id,
+        tourName: t.name,
+        region: t.region,
+        image: t.image,
+        scheduleId: sched.id,
+        scheduleDate: sched.dateText,
+        adultCount: detailAdults,
+        childCount: detailChildren,
+        totalPrice: (detailAdults * t.priceAdult) + (detailChildren * t.priceChild)
+      };
+      renderBookingSummary();
+      showCustomerView('booking-summary');
+    }
+
+    function renderBookingSummary() {
+      const d = currentBookingDraft;
+      const u = state.currentUser;
+      document.getElementById('booking-summary-content').innerHTML = `
+        <form onsubmit="confirmBooking(event)" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+            <h2 class="text-lg font-bold text-primary border-b border-slate-100 pb-3">ข้อมูลผู้ติดต่อสำหรับยืนยันการจอง</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อ-นามสกุล *</label>
+                <input id="bk-name" type="text" required value="${u.name}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">อีเมล *</label>
+                <input id="bk-email" type="email" required value="${u.email}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">เบอร์โทรศัพท์ *</label>
+                <input id="bk-phone" type="tel" required value="${u.phone}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200">
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">หมายเหตุเพิ่มเติม (ถ้ามี)</label>
+                <textarea id="bk-note" rows="3" placeholder="เช่น แพ้อาหาร, ต้องการที่นั่งใกล้กัน..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 bg-white rounded-2xl p-6 shadow-sm border border-slate-200 flex flex-col">
+            <h2 class="text-lg font-bold text-primary border-b border-slate-100 pb-3 mb-4">สรุปรายการจองทัวร์</h2>
+            <div class="flex gap-3 mb-4">
+              <img src="${d.image}" class="w-20 h-20 rounded-xl object-cover shrink-0">
+              <div>
+                <div class="text-xs text-primary font-semibold">${d.region}</div>
+                <div class="font-bold text-slate-800 text-sm">${d.tourName}</div>
+                <div class="text-xs text-slate-500 mt-1"><i class="fa-regular fa-calendar mr-1"></i>${d.scheduleDate}</div>
+              </div>
+            </div>
+            <div class="space-y-2 text-sm border-t border-b border-slate-100 py-3 mb-4">
+              <div class="flex justify-between"><span class="text-slate-500">จำนวนผู้ใหญ่</span><span class="font-medium">${d.adultCount} ท่าน</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">จำนวนเด็ก</span><span class="font-medium">${d.childCount} ท่าน</span></div>
+            </div>
+            <div class="flex justify-between items-center mb-6">
+              <span class="font-bold text-slate-700">ยอดชำระสุทธิ</span>
+              <span class="text-2xl font-bold text-accent">${formatPrice(d.totalPrice)}</span>
+            </div>
+            <button type="submit" class="w-full bg-accent hover:bg-accent-hover text-white font-bold py-3 rounded-xl shadow transition">ยืนยันการจอง</button>
+            <button type="button" onclick="openTourDetail('${d.tourId}')" class="w-full mt-2 text-xs text-slate-500 hover:text-primary py-2">ย้อนกลับไปแก้ไขจำนวน</button>
+          </div>
+        </form>
+      `;
+    }
+
+    function confirmBooking(e) {
+      e.preventDefault();
+      const d = currentBookingDraft;
+      const tour = state.tours.find(t => t.id === d.tourId);
+      const sched = tour.schedules.find(s => s.id === d.scheduleId);
+      const totalPeople = d.adultCount + d.childCount;
+      sched.availableSeats = Math.max(0, sched.availableSeats - totalPeople);
+
+      const nextNum = String(state.bookings.length + 1).padStart(3, '0');
+      const code = `BK-2026-${nextNum}`;
+      const newBooking = {
+        bookingCode: code,
+        userId: state.currentUser.id,
+        customerName: document.getElementById('bk-name').value.trim(),
+        customerEmail: document.getElementById('bk-email').value.trim(),
+        customerPhone: document.getElementById('bk-phone').value.trim(),
+        tourId: d.tourId,
+        tourName: d.tourName,
+        region: d.region,
+        scheduleId: d.scheduleId,
+        scheduleDate: d.scheduleDate,
+        adultCount: d.adultCount,
+        childCount: d.childCount,
+        totalPrice: d.totalPrice,
+        note: document.getElementById('bk-note').value.trim(),
+        status: 'รอชำระเงิน',
+        createdAt: new Date().toLocaleString('th-TH'),
+        payment: null
+      };
+      state.bookings.unshift(newBooking);
+      saveState();
+      showToast(`สร้างรายการจอง ${code} สำเร็จ!`);
+      openPaymentView(code);
+    }
+
+    // ---------- 6. BOOKING HISTORY ----------
+    function renderBookingHistory() {
+      const container = document.getElementById('history-content');
+      if (!state.currentUser) {
+        container.innerHTML = `<div class="bg-white rounded-2xl p-10 text-center border border-slate-200"><p class="text-slate-600 mb-4">กรุณาเข้าสู่ระบบเพื่อดูประวัติการจองของคุณ</p><button onclick="openModal('modal-auth')" class="bg-primary text-white px-5 py-2 rounded-xl text-sm font-semibold">เข้าสู่ระบบ</button></div>`;
+        return;
+      }
+      const list = state.bookings.filter(b => b.userId === state.currentUser.id || b.customerEmail === state.currentUser.email);
+      if (list.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-2xl p-10 text-center border border-slate-200"><i class="fa-solid fa-suitcase text-4xl text-slate-300 mb-3"></i><p class="text-slate-600">คุณยังไม่มีรายการจองทัวร์</p></div>`;
+        return;
+      }
+      container.innerHTML = `
+        <div class="space-y-4">
+          ${list.map(b => `
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col md:flex-row justify-between gap-4">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-bold text-primary text-sm">${b.bookingCode}</span>
+                  ${getStatusBadge(b.status)}
+                </div>
+                <h3 class="font-bold text-slate-800 text-base">${b.tourName}</h3>
+                <div class="text-xs text-slate-500 flex flex-wrap gap-3">
+                  <span><i class="fa-regular fa-calendar mr-1"></i>รอบ: ${b.scheduleDate}</span>
+                  <span><i class="fa-solid fa-users mr-1"></i>ผู้ใหญ่ ${b.adultCount} ${b.childCount > 0 ? `/ เด็ก ${b.childCount}` : ''}</span>
+                  <span><i class="fa-solid fa-clock mr-1"></i>จองเมื่อ: ${b.createdAt}</span>
+                </div>
+                ${b.status === 'ไม่ผ่านการตรวจสอบ' && b.payment?.rejectReason ? `<div class="text-xs text-red-600 bg-red-50 px-3 py-1.5 rounded-lg mt-2"><i class="fa-solid fa-circle-info mr-1"></i>เหตุผลที่ปฏิเสธ: ${b.payment.rejectReason}</div>` : ''}
+              </div>
+              <div class="flex flex-row md:flex-col items-center md:items-end justify-between gap-3 border-t md:border-t-0 pt-3 md:pt-0 border-slate-100 shrink-0">
+                <div class="text-right">
+                  <div class="text-[11px] text-slate-400">ยอดรวม</div>
+                  <div class="text-xl font-bold text-slate-800">${formatPrice(b.totalPrice)}</div>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  ${b.status === 'รอชำระเงิน' ? `
+                    <button onclick="openPaymentView('${b.bookingCode}')" class="bg-accent hover:bg-accent-hover text-white px-4 py-1.5 rounded-xl text-xs font-semibold">แจ้งชำระเงิน</button>
+                    <button onclick="cancelBooking('${b.bookingCode}')" class="bg-white hover:bg-red-50 text-red-600 border border-red-200 px-3 py-1.5 rounded-xl text-xs font-semibold">ยกเลิก</button>
+                  ` : ''}
+                  ${b.status === 'ไม่ผ่านการตรวจสอบ' ? `
+                    <button onclick="openPaymentView('${b.bookingCode}')" class="bg-accent hover:bg-accent-hover text-white px-4 py-1.5 rounded-xl text-xs font-semibold">อัปโหลดสลิปใหม่</button>
+                  ` : ''}
+                  ${b.status === 'จองสำเร็จ' ? `
+                    <button onclick="openVoucherModal('${b.bookingCode}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-1.5 rounded-xl text-xs font-semibold"><i class="fa-solid fa-ticket mr-1"></i> ดูใบยืนยัน (Voucher)</button>
+                  ` : ''}
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function cancelBooking(code) {
+      const b = state.bookings.find(x => x.bookingCode === code);
+      if (!b) return;
+      b.status = 'ยกเลิกแล้ว';
+      const tour = state.tours.find(t => t.id === b.tourId);
+      const sched = tour?.schedules.find(s => s.id === b.scheduleId);
+      if (sched) sched.availableSeats += (b.adultCount + b.childCount);
+      saveState();
+      renderBookingHistory();
+      showToast(`ยกเลิกการจอง ${code} และคืนที่นั่งเรียบร้อยแล้ว`, 'info');
+    }
+
+    function openVoucherModal(code) {
+      const b = state.bookings.find(x => x.bookingCode === code);
+      document.getElementById('voucher-body').innerHTML = `
+        <div class="border-2 border-dashed border-primary/30 rounded-xl p-5 bg-slate-50 space-y-3 text-sm">
+          <div class="flex justify-between items-center border-b border-slate-200 pb-3">
+            <div>
+              <div class="text-xs text-slate-500">รหัสการจอง</div>
+              <div class="text-xl font-bold text-primary">${b.bookingCode}</div>
+            </div>
+            ${getStatusBadge(b.status)}
+          </div>
+          <div><span class="text-slate-500 text-xs block">แพ็กเกจทัวร์</span><span class="font-bold text-slate-800">${b.tourName}</span></div>
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div><span class="text-slate-500 block">รอบวันที่เดินทาง</span><span class="font-semibold">${b.scheduleDate}</span></div>
+            <div><span class="text-slate-500 block">จำนวนผู้เดินทาง</span><span class="font-semibold">ผู้ใหญ่ ${b.adultCount} / เด็ก ${b.childCount}</span></div>
+            <div><span class="text-slate-500 block">ชื่อผู้ติดต่อ</span><span class="font-semibold">${b.customerName}</span></div>
+            <div><span class="text-slate-500 block">เบอร์โทรศัพท์</span><span class="font-semibold">${b.customerPhone}</span></div>
+          </div>
+          <div class="flex justify-between items-center pt-3 border-t border-slate-200">
+            <span class="font-semibold">ยอดชำระแล้วทั้งสิ้น</span>
+            <span class="text-lg font-bold text-emerald-600">${formatPrice(b.totalPrice)}</span>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 mt-4">
+          <button onclick="window.print()" class="bg-primary text-white px-4 py-2 rounded-xl text-xs font-semibold"><i class="fa-solid fa-print mr-1"></i> พิมพ์ใบยืนยัน</button>
+          <button onclick="closeModal('modal-voucher')" class="bg-slate-100 text-slate-700 px-4 py-2 rounded-xl text-xs font-semibold">ปิด</button>
+        </div>
+      `;
+      openModal('modal-voucher');
+    }
+
+    // ---------- 7. PAYMENT UPLOAD ----------
+    function openPaymentView(code) {
+      currentPaymentBookingCode = code;
+      uploadedSlipDataUrl = '';
+      const b = state.bookings.find(x => x.bookingCode === code);
+      const nowIso = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+
+      document.getElementById('payment-content').innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+            <h2 class="text-lg font-bold text-primary">ข้อมูลการโอนเงิน</h2>
+            <div class="bg-blue-50 border border-blue-100 rounded-xl p-4 text-center">
+              <div class="text-xs text-slate-500">ยอดเงินที่ต้องชำระ (${b.bookingCode})</div>
+              <div class="text-3xl font-bold text-primary mt-1">${formatPrice(b.totalPrice)}</div>
+            </div>
+            <div class="border border-slate-200 rounded-xl p-4 space-y-2 text-sm">
+              <div class="font-bold text-slate-800">ธนาคารกสิกรไทย (KBANK)</div>
+              <div class="text-xs text-slate-500">ชื่อบัญชี: บจก. ไทยทัวร์ ทราเวล</div>
+              <div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-lg">
+                <span class="font-mono font-bold text-primary">123-4-56789-0</span>
+                <button type="button" onclick="copyText('123-4-56789-0')" class="text-xs bg-white border border-slate-200 px-2.5 py-1 rounded-lg hover:bg-slate-100 font-semibold"><i class="fa-regular fa-copy mr-1"></i> คัดลอก</button>
+              </div>
+            </div>
+            <div class="text-center border border-slate-200 rounded-xl p-4">
+              <div class="text-xs font-semibold text-slate-600 mb-2">QR Code พร้อมเพย์ (จำลอง)</div>
+              <img src="https://placehold.co/180x180/0F4C81/FFFFFF?text=PromptPay+QR" class="mx-auto rounded-lg" alt="PromptPay QR">
+            </div>
+          </div>
+
+          <form onsubmit="submitPaymentSlip(event)" class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+            <h2 class="text-lg font-bold text-primary">แจ้งชำระเงินและอัปโหลดสลิป</h2>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">วันและเวลาที่โอนเงิน *</label>
+              <input id="pay-datetime" type="datetime-local" required value="${nowIso}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">อัปโหลดรูปภาพสลิป *</label>
+              <input id="pay-slip-input" type="file" accept="image/*" onchange="previewSlipFile(event)" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-blue-50 file:text-primary file:font-semibold hover:file:bg-blue-100">
+              <button type="button" onclick="useSampleSlip()" class="mt-2 text-xs text-primary hover:underline font-medium"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i> ใช้รูปสลิปจำลองเพื่อทดสอบ</button>
+              <div id="slip-preview-box" class="mt-3 hidden border border-slate-200 rounded-xl p-2 bg-slate-50 text-center">
+                <img id="slip-preview-img" class="max-h-56 mx-auto rounded-lg">
+              </div>
+            </div>
+            <div class="pt-2 space-y-2">
+              <button type="submit" class="w-full bg-accent hover:bg-accent-hover text-white font-bold py-3 rounded-xl shadow transition">ส่งหลักฐานการชำระเงิน</button>
+              <button type="button" onclick="showCustomerView('history')" class="w-full py-2 text-xs text-slate-500 hover:text-primary">แจ้งชำระภายหลัง</button>
+            </div>
+          </form>
+        </div>
+      `;
+      showCustomerView('payment');
+    }
+
+    function copyText(text) {
+      const el = document.createElement('textarea');
+      el.value = text;
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand('copy');
+      document.body.removeChild(el);
+      showToast('คัดลอกเลขบัญชีแล้ว: ' + text, 'info');
+    }
+
+    function previewSlipFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        uploadedSlipDataUrl = ev.target.result;
+        document.getElementById('slip-preview-img').src = uploadedSlipDataUrl;
+        document.getElementById('slip-preview-box').classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function useSampleSlip() {
+      uploadedSlipDataUrl = SAMPLE_SLIP_SVG;
+      document.getElementById('slip-preview-img').src = uploadedSlipDataUrl;
+      document.getElementById('slip-preview-box').classList.remove('hidden');
+      showToast('เลือกรูปสลิปจำลองเรียบร้อย', 'info');
+    }
+
+    function submitPaymentSlip(e) {
+      e.preventDefault();
+      if (!uploadedSlipDataUrl) {
+        return showToast('กรุณาอัปโหลดรูปสลิป หรือกด "ใช้รูปสลิปจำลอง"', 'warning');
+      }
+      const b = state.bookings.find(x => x.bookingCode === currentPaymentBookingCode);
+      b.payment = {
+        transferDateTime: document.getElementById('pay-datetime').value,
+        slipImage: uploadedSlipDataUrl,
+        rejectReason: ''
+      };
+      b.status = 'รอตรวจสอบการชำระเงิน';
+      saveState();
+      showToast('ส่งหลักฐานการชำระเงินสำเร็จ! รอผู้ดูแลระบบตรวจสอบ');
+      showCustomerView('history');
+    }
+
+    // ---------- 8. ADMIN: MANAGE TOURS ----------
+    function renderAdminTours() {
+      const kw = (document.getElementById('admin-tour-search')?.value || '').toLowerCase();
+      const tbody = document.getElementById('admin-tours-tbody');
+      const list = state.tours.filter(t => t.name.toLowerCase().includes(kw) || t.province.toLowerCase().includes(kw));
+      tbody.innerHTML = list.map(t => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-3">
+            <div class="flex items-center gap-3">
+              <img src="${t.image}" class="w-12 h-12 rounded-lg object-cover shrink-0">
+              <div>
+                <div class="font-bold text-slate-800">${t.name}</div>
+                <div class="text-xs text-slate-400">${t.id} • ${t.durationText}</div>
+              </div>
+            </div>
+          </td>
+          <td class="px-4 py-3 text-xs"><div class="font-semibold text-primary">${t.region}</div><div class="text-slate-500">${t.province}</div></td>
+          <td class="px-4 py-3 font-semibold text-slate-800">${formatPrice(t.priceAdult)}</td>
+          <td class="px-4 py-3 text-xs">${t.schedules.length} รอบ</td>
+          <td class="px-4 py-3 text-center">
+            <button onclick="toggleTourActive('${t.id}')" class="px-3 py-1 rounded-full text-xs font-semibold ${t.active ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">
+              ${t.active ? 'เปิดขาย' : 'ปิดชั่วคราว'}
+            </button>
+          </td>
+          <td class="px-4 py-3 text-right whitespace-nowrap space-x-1">
+            <button onclick="openTourModal('${t.id}')" class="p-2 text-primary hover:bg-blue-50 rounded-lg" title="แก้ไข"><i class="fa-solid fa-pen-to-square"></i></button>
+            <button onclick="deleteAdminTour('${t.id}')" class="p-2 text-red-500 hover:bg-red-50 rounded-lg" title="ลบ"><i class="fa-solid fa-trash"></i></button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function toggleTourActive(id) {
+      const t = state.tours.find(x => x.id === id);
+      t.active = !t.active;
+      saveState();
+      renderAdminTours();
+      showToast(`อัปเดตสถานะ ${t.name} แล้ว`);
+    }
+
+    function openTourModal(id = '') {
+      document.getElementById('tour-form-id').value = id;
+      document.getElementById('tour-form-new-date').value = '';
+      if (id) {
+        const t = state.tours.find(x => x.id === id);
+        document.getElementById('modal-tour-title').textContent = 'แก้ไขแพ็กเกจทัวร์';
+        document.getElementById('tour-form-name').value = t.name;
+        document.getElementById('tour-form-region').value = t.region;
+        document.getElementById('tour-form-province').value = t.province;
+        document.getElementById('tour-form-days').value = t.days;
+        document.getElementById('tour-form-duration-text').value = t.durationText;
+        document.getElementById('tour-form-price-adult').value = t.priceAdult;
+        document.getElementById('tour-form-price-child').value = t.priceChild;
+        document.getElementById('tour-form-image').value = t.image;
+        document.getElementById('tour-form-desc').value = t.description;
+      } else {
+        document.getElementById('modal-tour-title').textContent = 'เพิ่มแพ็กเกจทัวร์ใหม่';
+        document.getElementById('form-admin-tour').reset();
+      }
+      openModal('modal-tour-form');
+    }
+
+    function saveAdminTour(e) {
+      e.preventDefault();
+      const id = document.getElementById('tour-form-id').value;
+      const newDate = document.getElementById('tour-form-new-date').value.trim();
+      const newSeats = Number(document.getElementById('tour-form-new-seats').value) || 15;
+      const data = {
+        name: document.getElementById('tour-form-name').value.trim(),
+        region: document.getElementById('tour-form-region').value,
+        province: document.getElementById('tour-form-province').value.trim(),
+        days: Number(document.getElementById('tour-form-days').value),
+        durationText: document.getElementById('tour-form-duration-text').value.trim(),
+        priceAdult: Number(document.getElementById('tour-form-price-adult').value),
+        priceChild: Number(document.getElementById('tour-form-price-child').value),
+        image: document.getElementById('tour-form-image').value.trim() || 'https://placehold.co/900x500/0F4C81/FFFFFF?text=ThaiTour',
+        description: document.getElementById('tour-form-desc').value.trim()
+      };
+
+      if (id) {
+        const t = state.tours.find(x => x.id === id);
+        Object.assign(t, data);
+        if (newDate) t.schedules.push({ id: 'S' + Date.now(), dateText: newDate, maxSeats: newSeats, availableSeats: newSeats });
+        showToast('แก้ไขข้อมูลแพ็กเกจทัวร์สำเร็จ');
+      } else {
+        const newId = 'T00' + (state.tours.length + 1);
+        state.tours.push({
+          id: newId, ...data, active: true,
+          itinerary: [{ day: 'วันที่ 1', title: 'ออกเดินทางตามโปรแกรม', desc: 'สนุกกับกิจกรรมท่องเที่ยวตลอดวัน' }],
+          included: ['ที่พัก', 'รถตู้ปรับอากาศ', 'อาหารตามโปรแกรม'],
+          excluded: ['ค่าใช้จ่ายส่วนตัว'],
+          schedules: [{ id: 'S' + Date.now(), dateText: newDate || '10–12 มี.ค. 2570', maxSeats: newSeats, availableSeats: newSeats }]
+        });
+        showToast('เพิ่มแพ็กเกจทัวร์ใหม่สำเร็จ');
+      }
+      saveState();
+      closeModal('modal-tour-form');
+      renderAdminTours();
+    }
+
+    function deleteAdminTour(id) {
+      state.tours = state.tours.filter(t => t.id !== id);
+      saveState();
+      renderAdminTours();
+      showToast('ลบแพ็กเกจทัวร์เรียบร้อยแล้ว', 'info');
+    }
+
+    // ---------- 9. ADMIN: VERIFY PAYMENTS ----------
+    function setPaymentFilter(status) {
+      adminPaymentFilter = status;
+      document.querySelectorAll('.pay-tab-btn').forEach(b => {
+        b.className = b.dataset.payTab === status
+          ? 'pay-tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-primary text-white shadow-sm whitespace-nowrap'
+          : 'pay-tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-600 border border-slate-200 whitespace-nowrap';
+      });
+      renderAdminPayments();
+    }
+
+    function renderAdminPayments() {
+      const list = state.bookings.filter(b => b.status === adminPaymentFilter);
+      const tbody = document.getElementById('admin-payments-tbody');
+      const empty = document.getElementById('admin-payments-empty');
+      if (list.length === 0) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      tbody.innerHTML = list.map(b => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-3 font-bold text-primary">${b.bookingCode}</td>
+          <td class="px-4 py-3"><div class="font-semibold">${b.customerName}</div><div class="text-xs text-slate-400">${b.customerPhone}</div></td>
+          <td class="px-4 py-3 text-xs">${b.tourName}<div class="text-slate-400">${b.scheduleDate}</div></td>
+          <td class="px-4 py-3 font-bold">${formatPrice(b.totalPrice)}</td>
+          <td class="px-4 py-3 text-xs text-slate-500">${b.payment?.transferDateTime?.replace('T', ' ') || '-'}</td>
+          <td class="px-4 py-3 text-center">${getStatusBadge(b.status)}</td>
+          <td class="px-4 py-3 text-right">
+            <button onclick="openVerifySlipModal('${b.bookingCode}')" class="bg-primary hover:bg-primary-dark text-white px-3.5 py-1.5 rounded-xl text-xs font-semibold">ตรวจสอบสลิป</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openVerifySlipModal(code) {
+      const b = state.bookings.find(x => x.bookingCode === code);
+      document.getElementById('verify-slip-body').innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="bg-slate-100 rounded-xl p-3 flex items-center justify-center border border-slate-200">
+            <img src="${b.payment?.slipImage || SAMPLE_SLIP_SVG}" class="max-h-96 rounded-lg shadow-sm" alt="Payment Slip">
+          </div>
+          <div class="space-y-4 text-sm">
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
+              <div class="flex justify-between"><span class="text-slate-500">รหัสการจอง:</span><span class="font-bold text-primary">${b.bookingCode}</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">ชื่อลูกค้า:</span><span class="font-semibold">${b.customerName}</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">แพ็กเกจ:</span><span class="font-semibold text-right">${b.tourName}</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">ยอดที่ต้องชำระ:</span><span class="font-bold text-lg text-emerald-600">${formatPrice(b.totalPrice)}</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">สถานะปัจจุบัน:</span>${getStatusBadge(b.status)}</div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">เหตุผล (กรณีปฏิเสธสลิป)</label>
+              <input id="reject-reason-input" type="text" value="${b.payment?.rejectReason || ''}" placeholder="เช่น ยอดเงินไม่ตรง หรือสลิปไม่ชัดเจน" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+            </div>
+            <div class="flex gap-2 pt-2">
+              <button onclick="approvePayment('${b.bookingCode}')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl transition"><i class="fa-solid fa-check mr-1"></i> อนุมัติการชำระเงิน</button>
+              <button onclick="rejectPayment('${b.bookingCode}')" class="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 rounded-xl transition"><i class="fa-solid fa-xmark mr-1"></i> ปฏิเสธ</button>
+            </div>
+          </div>
+        </div>
+      `;
+      openModal('modal-verify-slip');
+    }
+
+    function approvePayment(code) {
+      const b = state.bookings.find(x => x.bookingCode === code);
+      b.status = 'จองสำเร็จ';
+      if (b.payment) b.payment.rejectReason = '';
+      saveState();
+      closeModal('modal-verify-slip');
+      renderAdminPayments();
+      showToast(`อนุมัติการชำระเงิน ${code} เรียบร้อยแล้ว`);
+    }
+
+    function rejectPayment(code) {
+      const reason = document.getElementById('reject-reason-input').value.trim() || 'หลักฐานการโอนเงินไม่ชัดเจน กรุณาอัปโหลดใหม่';
+      const b = state.bookings.find(x => x.bookingCode === code);
+      b.status = 'ไม่ผ่านการตรวจสอบ';
+      if (b.payment) b.payment.rejectReason = reason;
+      saveState();
+      closeModal('modal-verify-slip');
+      renderAdminPayments();
+      showToast(`ปฏิเสธสลิป ${code} แล้ว`, 'warning');
+    }
+
+    // ---------- 10. ADMIN: USERS & MASTER DATA ----------
+    function switchUserMasterTab(tab) {
+      const isUsers = tab === 'users';
+      document.getElementById('master-panel-users').classList.toggle('hidden', !isUsers);
+      document.getElementById('master-panel-regions').classList.toggle('hidden', isUsers);
+      document.getElementById('tab-master-users').className = isUsers ? 'px-4 py-2 rounded-xl text-sm font-semibold bg-primary text-white shadow-sm' : 'px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-600 border border-slate-200';
+      document.getElementById('tab-master-regions').className = !isUsers ? 'px-4 py-2 rounded-xl text-sm font-semibold bg-primary text-white shadow-sm' : 'px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-600 border border-slate-200';
+    }
+
+    function renderAdminUsers() {
+      document.getElementById('admin-users-tbody').innerHTML = state.users.map(u => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-3 font-mono text-xs text-slate-500">U-${String(u.id).padStart(3, '0')}</td>
+          <td class="px-4 py-3 font-semibold text-slate-800">${u.name}</td>
+          <td class="px-4 py-3 text-xs"><div>${u.email}</div><div class="text-slate-400">${u.phone}</div></td>
+          <td class="px-4 py-3">
+            <select onchange="changeUserRole(${u.id}, this.value)" class="px-2 py-1 rounded-lg border border-slate-200 text-xs bg-white">
+              <option value="Customer" ${u.role === 'Customer' ? 'selected' : ''}>Customer</option>
+              <option value="Admin" ${u.role === 'Admin' ? 'selected' : ''}>Admin</option>
+            </select>
+          </td>
+          <td class="px-4 py-3 text-center">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${u.active ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}">${u.active ? 'ใช้งานปกติ' : 'ถูกระงับ'}</span>
+          </td>
+          <td class="px-4 py-3 text-right">
+            <button onclick="toggleUserActive(${u.id})" class="text-xs font-semibold ${u.active ? 'text-red-600 hover:underline' : 'text-emerald-600 hover:underline'}">${u.active ? 'ระงับบัญชี' : 'เปิดใช้งาน'}</button>
+          </td>
+        </tr>
+      `).join('');
+
+      const regions = ['ภาคเหนือ', 'ภาคกลาง', 'ภาคอีสาน', 'ภาคใต้'];
+      document.getElementById('master-panel-regions').innerHTML = regions.map(r => {
+        const provs = [...new Set(state.tours.filter(t => t.region === r).map(t => t.province))];
+        const count = state.tours.filter(t => t.region === r).length;
+        return `
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <div class="flex justify-between items-center mb-2">
+              <h3 class="font-bold text-primary text-base">${r}</h3>
+              <span class="text-xs bg-blue-50 text-primary font-semibold px-2.5 py-0.5 rounded-full">${count} แพ็กเกจ</span>
+            </div>
+            <div class="flex flex-wrap gap-2 mt-2">
+              ${provs.length ? provs.map(p => `<span class="text-xs bg-slate-100 text-slate-700 px-3 py-1 rounded-lg">${p}</span>`).join('') : '<span class="text-xs text-slate-400">ยังไม่มีจังหวัด</span>'}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function changeUserRole(id, role) {
+      const u = state.users.find(x => x.id === id);
+      if (u) { u.role = role; saveState(); showToast(`เปลี่ยนสิทธิ์ของ ${u.name} เป็น ${role} แล้ว`); }
+    }
+
+    function toggleUserActive(id) {
+      const u = state.users.find(x => x.id === id);
+      if (u) { u.active = !u.active; saveState(); renderAdminUsers(); showToast(`อัปเดตสถานะบัญชี ${u.name} แล้ว`); }
+    }
+
+    // ---------- 11. ADMIN: REPORTS & CHART ----------
+    function renderAdminReports() {
+      const regFilter = document.getElementById('report-region-filter')?.value || '';
+      const filteredBookings = state.bookings.filter(b => !regFilter || b.region === regFilter);
+      const approvedRevenue = filteredBookings.filter(b => b.status === 'จองสำเร็จ').reduce((sum, b) => sum + b.totalPrice, 0);
+      const pendingCount = filteredBookings.filter(b => b.status === 'รอตรวจสอบการชำระเงิน').length;
+      const activeToursCount = state.tours.filter(t => t.active && (!regFilter || t.region === regFilter)).length;
+
+      document.getElementById('kpi-bookings').textContent = filteredBookings.length;
+      document.getElementById('kpi-revenue').textContent = formatPrice(approvedRevenue);
+      document.getElementById('kpi-pending').textContent = pendingCount;
+      document.getElementById('kpi-tours').textContent = activeToursCount;
+
+      // Chart data by region
+      const regions = ['ภาคเหนือ', 'ภาคกลาง', 'ภาคอีสาน', 'ภาคใต้'];
+      const salesByRegion = regions.map(r =>
+        state.bookings.filter(b => b.region === r && b.status === 'จองสำเร็จ').reduce((s, b) => s + b.totalPrice, 0)
+      );
+
+      const ctx = document.getElementById('regionSalesChart').getContext('2d');
+      if (regionChartInstance) regionChartInstance.destroy();
+      regionChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: regions,
+          datasets: [{
+            label: 'ยอดขายรวม (บาท)',
+            data: salesByRegion,
+            backgroundColor: ['#0F4C81', '#2563EB', '#F59E0B', '#10B981'],
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+
+      // Popular tours
+      const counts = {};
+      state.bookings.forEach(b => {
+        if (!counts[b.tourId]) counts[b.tourId] = { name: b.tourName, count: 0, revenue: 0 };
+        counts[b.tourId].count += 1;
+        if (b.status === 'จองสำเร็จ') counts[b.tourId].revenue += b.totalPrice;
+      });
+      const popular = Object.values(counts).sort((a, b) => b.count - a.count).slice(0, 5);
+      document.getElementById('admin-popular-tours').innerHTML = popular.length ? popular.map((p, i) => `
+        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
+          <div class="flex items-center gap-3">
+            <span class="w-7 h-7 rounded-full bg-primary text-white text-xs font-bold flex items-center justify-center">${i + 1}</span>
+            <div>
+              <div class="text-sm font-bold text-slate-800 line-clamp-1">${p.name}</div>
+              <div class="text-xs text-slate-500">จองทั้งหมด ${p.count} รายการ</div>
+            </div>
+          </div>
+          <div class="text-sm font-bold text-emerald-600 whitespace-nowrap">${formatPrice(p.revenue)}</div>
+        </div>
+      `).join('') : '<p class="text-sm text-slate-400 text-center py-6">ยังไม่มีข้อมูลการจอง</p>';
+    }
+
+    // ---------- INIT ----------
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAuthArea();
+      updateAdminBadge();
+      renderHomeFeatured();
+    });
+    </script>
+</body>
+
+</html>
